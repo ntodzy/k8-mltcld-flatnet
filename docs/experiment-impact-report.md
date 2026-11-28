@@ -1,5 +1,11 @@
 # Measured impact of each experiment
 
+The newer [primary VXLAN head-to-head impact report](vxlan-head-to-head-impact-report.md)
+contains the completed three-architecture baseline/optimized comparison across
+three rebuilds and 270 workload invocations. It includes a new master table and
+the combined tuning results. This report preserves the earlier mode/component
+cohorts and does not pool them with the new primary study.
+
 The clearest latency improvements came from supported BPF forwarding inside the
 VMs and physical-host CPU idle tuning. The clearest host multistream throughput
 improvements came from increasing guest NIC queues and then pinning vhost tasks.

@@ -1,5 +1,9 @@
 # VXLAN architecture head-to-head
 
+The full primary collection is complete. See the
+[impact report and master table](../vxlan-head-to-head-impact-report.md) for the
+270 measured workload invocations, charts, source selection and restoration proof.
+
 Compare three architectures, each with baseline and optimized settings:
 
 | Architecture | Baseline mode | Optimized mode |

@@ -1,5 +1,12 @@
 # Networking Experiment Suite
 
+The completed [primary VXLAN head-to-head impact report](docs/vxlan-head-to-head-impact-report.md)
+adds three rebuilds of Cilium/macvtap, Cilium/bridge and host VXLAN under baseline
+and combined optimized profiles: 270 primary workload invocations, fixed source,
+and separate live restoration verification. Use that report for the new combined
+configuration results. The sections below document the earlier experiments;
+their values remain separate cohorts.
+
 [Collated charts and separate impact report](docs/experiment-impact-report.md) cover 43 primary
 conditions and identify which changes improved latency, throughput, both or neither.
 No new suite was run to fill missing combinations.

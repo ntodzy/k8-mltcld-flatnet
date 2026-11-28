@@ -12,6 +12,36 @@ its `measurement/metadata.json`. Raw Cilium JSON and console output reside in
 are in `measurement/phases/sample-*/summary.json`. Do not count mirrored reports
 twice, or select a failed attempt because it contains a performance JSON file.
 
+## Latest primary study — matched architectures and combined optimizations
+
+Use [`results/vxlan-head-to-head-20261127T204024.237020Z/`](../results/vxlan-head-to-head-20261127T204024.237020Z/)
+for the completed Cilium/macvtap, Cilium/bridge and host-VXLAN comparison, each
+baseline and optimized. All 18 cases / 270 ordinary 30-second workload invocations
+passed on their first attempts. Source ec87ccf remained fixed. There are three
+fresh cluster rebuilds and five repetitions per workload per case, yielding
+15 invocations per metric/configuration. Rebuild means receive equal weight.
+
+- [Separate impact analysis and master table](vxlan-head-to-head-impact-report.md)
+- [Generated report and SVG/PNG charts](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/report.md)
+- [Master table CSV](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/master-table.csv)
+- [Individual observations and exact sources](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/observations.csv)
+- [Coverage and source audit](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/collection-audit.json)
+- [Separate fresh live restoration verification](../results/vxlan-head-to-head-20261127T204024.237020Z/supervision/final-live-verification.json)
+
+Accepted attempt pattern: `block-NN-ARCHITECTURE-PROFILE-attempt-1/`, for all
+three blocks and all six entries in `collection.json`. Ordinary observations
+are under `sample-NN-{rr,single,multi}/measurement/`; use their recorded phases
+once each. Every accepted metadata record has quality=primary and duration=30.
+The 18 `path-validation/measurement/` runs and 36 PCAPs are separate validation,
+excluded from performance statistics. The November 26 development-smoke directory
+is not performance evidence and is not pooled with this study.
+
+This study directly measures the combined BPF/queue/affinity/idle package.
+The optimized host configuration reached mean RR 263.3 µs, P99 582.8 µs,
+single-stream 3.763 Gb/s and four-stream 5.583 Gb/s, versus optimized Cilium/macvtap
+409.1 µs, 882.4 µs, 3.463 Gb/s and 4.028 Gb/s. The following A–F groups remain
+historical mode/component experiments; keep their cohorts separate.
+
 ## A — No additional optimizations: mode-only VXLAN comparisons
 
 Use **A1 for the original three-mode comparison**, or **A2 for the later monitored

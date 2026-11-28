@@ -1,32 +1,66 @@
 # Work handoff
 
-## ACTIVE: primary VXLAN head-to-head — November 27
+## COMPLETED: primary VXLAN head-to-head — November 28
 
-The user explicitly authorized running and supervising the FULL primary study,
-then producing the master table, charts and a separate latency/throughput impact
-analysis. This supersedes the older instruction below not to start primary work.
-Keep measurement source fixed except necessary bug fixes; commit locally, no push.
-Use local scripted polling and compact checkpoint/failure summaries to conserve
-tokens. Do not mix any smoke data into performance evidence.
+The user authorized the full primary comparison, supervision, master table,
+charts, impact analysis and baseline restoration. This task is COMPLETE. No
+collection remains active. Do not restart benchmarks or repeat the smoke.
+No measurement source changed and no code/tests were added during this run.
+All changes are local documentation commits; do not push.
 
-- Collection: `results/vxlan-head-to-head-20261127T204024.237020Z/`.
-- Started with `python3 experiments/head_to_head.py --background`; PID1957115.
-  Before starting, shared collection lock was free, no primary study existed,
-  working tree was clean, and both hypervisors were verified reachable.
-- Fixed source snapshot ec87ccf; primary quality, smoke=false, 3 rebuild blocks,
-  all 6 architecture/profile cells per block, 5 repetitions × RR/single/four-stream
-  per cell at 30 seconds: 18 cells / 270 ordinary measured invocations.
-- Initial/final baseline is host-vxlan-1450. The coordinator restores affinity,
-  queues, architecture and idle QoS and keeps status running through restoration.
-- Status: `python3 experiments/status.py --directory RESULTS_DIR`.
-  Do NOT start another setup/collection while this owns the shared lock.
-- After passed completion: existing `analyze_head_to_head.py RESULTS_DIR --output
-  RESULTS_DIR/analysis-primary` produces tables, contrasts, CSV/JSON and SVG/PNG.
-  Add an evidence-based impact narrative, verify live baseline restoration and
-  update this handoff/results guide. Failed attempts and instrumented captures
-  remain separate; primary source changes require a new collection.
+- Primary root: `results/vxlan-head-to-head-20261127T204024.237020Z/`.
+  Passed 18/18 cases and 270/270 ordinary 30-second workload invocations,
+  with 3 rebuild blocks × all 6 cells × 5 repetitions × 3 workloads.
+  All cases passed on attempt1; no failed attempts or source revisions.
+  Source ec87ccf and deployment configuration stayed fixed (hashes verified).
+- Ran November27 14:40 to November28 01:38 CST, approximately10h58m. The local
+  supervisor polled manifests every600s with compact checkpoints, without
+  changing measurement sampling. Script is archived in supervision/supervisor.py.
+- Report: `docs/vxlan-head-to-head-impact-report.md` contains the master table,
+  chart, every package/attachment/placement comparison, CPU observations,
+  evidence strength, diagnostic limits and cloud-provider interpretation.
+- Primary tables/charts/raw-derived data: `RESULTS_ROOT/analysis-primary/`:
+  report.md, head-to-head.svg/png, master-table.csv, observations.csv/JSON,
+  block-means.csv/JSON, summary.csv/JSON, contrasts.csv/JSON, collection-audit.json.
+  There are15 invocations per workload/configuration but only3 independent
+  rebuilds. SD is between rebuild means. P99 averages invocation P99s.
+- Six configurations (mean RRµs / P99µs / singleGb/s / fourGb/s):
+  Cilium/macvtap baseline: 704.764 / 1337.467 / 3.228 / 4.102.
+  Cilium/macvtap optimized: 409.103 / 882.400 / 3.463 / 4.028.
+  Cilium/bridge baseline: 801.932 / 1455.667 / 3.070 / 3.823.
+  Cilium/bridge optimized: 452.211 / 919.867 / 2.796 / 3.453.
+  Host VXLAN baseline: 982.245 / 1657.333 / 3.585 / 4.020.
+  Host VXLAN optimized: 263.282 / 582.800 / 3.763 / 5.583.
+- Main result: optimized host vs optimized Cilium/macvtap mean latency−35.6%,
+  P99−34.0%, single+8.7%, four+38.6%, favorable in all3 blocks for all4 metrics.
+  Host package vs its own baseline mean−73.2%, P99−64.8%, single+5.0%,four+38.9%.
+  Stock host vs stock macvtap mean+39.4%,single+11.1%,four−2.0%: placement alone
+  was not an overall win. Optimized Cilium/bridge improved latency but reduced
+  single/four throughput8.9%/9.7%; macvtap package had no clear four-stream gain.
+- 18 separate capture-validation benchmarks /36 physicalPCAPs are excluded.
+  Smoke and older component-study data were NOT pooled into this study.
+  All270 invocations have performance and active-window host+guest CPU records.
+  Diagnostic warnings were unsupported ethtool queries and disabled kernel
+  scheduler statistics; precise scheduler-wait attribution remains unavailable.
+- The optimized package combines supported guest BPF forwarding/service/
+  masquerading prerequisites,2queues,vhost pinning,10µs physical-host idle QoS.
+  It excludes our raw physical-host TC shortcut. Individual contributions are
+  not isolated here. RR and throughput are separate workloads, not concurrent
+  latency-under-throughput tests. Native guests still use Cilium; host tunnel
+  carries VM node/control-plane traffic too. Kernels and transport MTUs differ
+  by placement as documented, while Pod MTU1450/physical1500 remain matched.
+- Final collector restoration PASSED. A separate fresh live audit at01:43 CST
+  verified host-vxlan-1450 baseline, physical1500/guest+bridge1450, one queue,
+  broad vhost masks, matching hardware reference, idle QoS2000000000µs on BOTH
+  physical hosts, no path/forwarding markers. Shared collection lock is free.
+  Proof: supervision/final-live-verification.json plus saved live env/attachments.
+- Source selection is indexed at the TOP of docs/results-guide.md. Older report.md
+  and docs/experiment-impact-report.md link to the new primary report while
+  preserving their historical cohorts. README links the new report too.
 
-The older completed sections below are historical, not current stop instructions.
+Existing analyzer produced the primary exports; read-only analysis generated the
+wide master CSV and documentation. No new experimental code was written. Older
+completed sections below are historical and do not authorize reruns.
 
 ## Completed: six-cell VXLAN head-to-head implementation — November 25
 
