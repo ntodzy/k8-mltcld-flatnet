@@ -6,11 +6,11 @@ import tempfile
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import latency_study
-import latency_trace
-import path_control
-import analyze_latency
-import cpu_latency
+from experiments.studies import latency_study as latency_study
+from experiments.tracing import latency_trace as latency_trace
+from experiments.datapaths import path_control as path_control
+from experiments.analysis import analyze_latency as analyze_latency
+from experiments.shared import cpu_latency as cpu_latency
 
 
 class LatencyIsolationTests(unittest.TestCase):

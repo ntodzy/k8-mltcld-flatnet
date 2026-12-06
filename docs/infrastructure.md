@@ -20,7 +20,7 @@ wizard. It creates the local deployment JSON from the example if needed, or
 updates the existing file while preserving SSH key paths and VM settings:
 
 ```bash
-./experiments/configure.py
+./experiments/controls/configure.py
 ```
 
 Use `--edit-guests` to also enter guest experiment IP addresses. See
@@ -146,7 +146,7 @@ can access the storage pool normally.
 
 ## Hypervisor setup and tuning
 
-Use `./experiments/hypervisors.py` to prepare QEMU/KVM and apply supported
+Use `./experiments/controls/hypervisors.py` to prepare QEMU/KVM and apply supported
 experiment-NIC offloads with the existing config and SSH credentials. Use
 `--audit` for inspection or `--profile baseline` to restore saved NIC settings.
 See [hypervisor instructions](hypervisors.md).

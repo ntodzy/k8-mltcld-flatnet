@@ -1,10 +1,10 @@
 # Isolate custom VXLAN latency
 
 ```bash
-./experiments/latency_study.py --background
-./experiments/status.py --directory results/latency-isolation-TIMESTAMP --watch
+./experiments/studies/latency_study.py --background
+./experiments/controls/status.py --directory results/latency-isolation-TIMESTAMP --watch
 # Resume a failed step, keeping successful pairs and failed attempts:
-./experiments/latency_study.py --resume results/latency-isolation-TIMESTAMP --background
+./experiments/studies/latency_study.py --resume results/latency-isolation-TIMESTAMP --background
 ```
 
 The study reuses an already prepared host-vxlan-1450 cluster initially. Otherwise
@@ -69,7 +69,7 @@ After the initial study passes, the optional host CPU idle-policy control adds
 three rounds containing all four path/policy combinations:
 
 ```bash
-./experiments/latency_study.py --resume results/latency-isolation-TIMESTAMP \
+./experiments/studies/latency_study.py --resume results/latency-isolation-TIMESTAMP \
   --append-idle-controls --background
 ```
 
@@ -86,7 +86,7 @@ fallback lifetime. No persistent governor, affinity, guest or NIC settings are
 changed. See [Linux CPU latency QoS](https://docs.kernel.org/power/pm_qos_interface.html).
 
 ```bash
-python3 experiments/analyze_latency.py results/latency-isolation-TIMESTAMP \
+python3 experiments/analysis/analyze_latency.py results/latency-isolation-TIMESTAMP \
   --output results/latency-isolation-TIMESTAMP/analysis
 ```
 
@@ -102,9 +102,9 @@ fails, the marker remains and the failure is recorded. To explicitly restore
 the matching prepared custom mode when no collection is running:
 
 ```bash
-./experiments/path_control.py host-vxlan-1450 tunnel --output results/path-restored.json
+./experiments/datapaths/path_control.py host-vxlan-1450 tunnel --output results/path-restored.json
 # Or, when the per-VM mode is the current prepared mode:
-./experiments/path_control.py vm-vxlan-1450 tunnel --output results/path-restored.json
+./experiments/datapaths/path_control.py vm-vxlan-1450 tunnel --output results/path-restored.json
 ```
 
 Use a new audit filename for each operation. These controls require the matching

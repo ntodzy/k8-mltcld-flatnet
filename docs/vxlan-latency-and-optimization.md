@@ -35,7 +35,7 @@ inclusive, overlapping, perturbed timings; they cannot be added into an RTT
 budget or used to allocate the complete Cilium/custom gap to one function.
 
 See the [main report](../report.md),
-[full isolation analysis](../results/latency-isolation-20261125T144819Z/analysis/report.md),
+[full isolation analysis](../results/previous/latency-isolation-20261125T144819Z/analysis/report.md),
 and [reproduction guide](experiments/latency-isolation.md).
 
 ## Why idle policy affects networking
@@ -105,7 +105,7 @@ trades energy savings for responsiveness. No persistent policy was changed.
 
 [Linux PM QoS documentation](https://docs.kernel.org/power/pm_qos_interface.html)
 specifies the units, aggregation and descriptor lifetime. The implemented
-holder and cleanup are in [`cpu_latency.py`](../experiments/cpu_latency.py).
+holder and cleanup are in [`cpu_latency.py`](../experiments/shared/cpu_latency.py).
 
 ## Investigation and optimization order
 
@@ -150,7 +150,7 @@ whether ordinary forwarding is avoidable.
 ## Optional TC/eBPF proof of concept
 
 The implementation is [`vxlan_redirect.bpf.c`](../experiments/prototypes/vxlan_redirect.bpf.c),
-with [`vxlan_bpf_lab.py`](../experiments/vxlan_bpf_lab.py) as the one-command runner.
+with [`vxlan_bpf_lab.py`](../experiments/labs/vxlan_bpf_lab.py) as the one-command runner.
 It compiles locally and sends the object to a configured hypervisor over the
 existing SSH connection. It requires a local clang with a BPF target and remote
 `ip`, `tc`, `bpftool`, Python, and root access through existing sudo. It does not
@@ -158,10 +158,10 @@ install packages, reset the cluster or attach to a real experiment interface.
 
 ```bash
 # Compile without contacting the hypervisor:
-./experiments/vxlan_bpf_lab.py --host cs740-node1-jump --compile-only
+./experiments/labs/vxlan_bpf_lab.py --host cs740-node1-jump --compile-only
 
 # Run the disposable namespace correctness lab:
-./experiments/vxlan_bpf_lab.py --host cs740-node1-jump
+./experiments/labs/vxlan_bpf_lab.py --host cs740-node1-jump
 ```
 
 The runner shares the collection lock and creates a unique results directory.
@@ -219,11 +219,11 @@ separate bounded function traces under a fixed idle policy. Count skipped
 ## Prototype validation result
 
 The final lab passed on the physical hypervisor's Linux 6.8.0-149 kernel.
-Its [raw report](../results/vxlan-bpf-lab-20261125T164717.298390Z/report.json)
+Its [raw report](../results/previous/vxlan-bpf-lab-20261125T164717.298390Z/report.json)
 records all four attachments with 1,007–1,009 redirects each, two intentional
 TTL drops, full-size bidirectional delivery, all 1,000 TCP exchanges, and
 successful recovery of ordinary forwarding after detaching the programs.
-The [post-run audit](../results/vxlan-bpf-lab-20261125T164717.298390Z/post-run-audit.json)
+The [post-run audit](../results/previous/vxlan-bpf-lab-20261125T164717.298390Z/post-run-audit.json)
 verified no owned namespaces, programs or maps remained, the base deployment
 config hash was unchanged, and host-vxlan-1450 remained the active experiment.
 No packages were installed and no CPU idle settings were changed for this lab.

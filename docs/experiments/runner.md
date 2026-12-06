@@ -10,7 +10,7 @@ The deployment controller does not need a local Cilium CLI or kubeconfig.
 ## Prepare
 
 ```bash
-./experiments/setup.py native --reset
+./experiments/controls/setup.py native --reset
 ```
 
 `--reset` runs `kubeadm reset`, removes persistent CNI/cluster state and guest
@@ -36,7 +36,7 @@ IPv4 subnet that does not overlap existing host or VM networks.
 To preview setup without changes or SSH:
 
 ```bash
-./experiments/setup.py native --reset --dry-run
+./experiments/controls/setup.py native --reset --dry-run
 ```
 
 Omit `--reset` only when the guest cluster has already been reset. Setup checks
@@ -48,7 +48,7 @@ Physical switches/firewalls remain externally configured. The original custom VX
 ## Measure
 
 ```bash
-./experiments/run.py native --client worker-1 --server worker-2 \
+./experiments/controls/run.py native --client worker-1 --server worker-2 \
   --duration 30 --samples 5 --streams 4
 ```
 

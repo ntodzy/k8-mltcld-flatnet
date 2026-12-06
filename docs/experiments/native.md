@@ -14,7 +14,7 @@ NICs, and builds a fresh cluster. VM disks and existing SSH credentials are
 preserved. No manual uninstall or SSH-key installation is needed.
 
 ```bash
-./experiments/setup.py native --reset
+./experiments/controls/setup.py native --reset
 ```
 
 Setup restores direct macvtap bridge-mode attachment from the base deployment
@@ -24,7 +24,7 @@ config, stops previous custom tunnels, and restores host and guest NIC MTU
 ## Run
 
 ```bash
-./experiments/run.py native --client worker-1 --server worker-2 \
+./experiments/controls/run.py native --client worker-1 --server worker-2 \
   --duration 30 --samples 5 --streams 4
 ```
 

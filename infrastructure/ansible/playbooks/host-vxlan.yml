@@ -7,6 +7,10 @@
     host_vxlan_inner_mtu: "{{ experiment_inner_mtu | default(1500) | int }}"
     host_vxlan_outer_mtu: "{{ host_vxlan_inner_mtu | int + 50 }}"
   tasks:
+    - name: Require a known host tunnel reconciliation phase
+      ansible.builtin.assert:
+        that: (host_vxlan_phase | default('finalize')) in ['prepare', 'finalize']
+
     - name: Inspect the preconfigured experiment underlay
       ansible.builtin.command:
         argv: [ip, -j, address, show, dev, '{{ vxlan_underlay_interface }}']
@@ -44,7 +48,7 @@
         mode: '0644'
         content: |
           [Unit]
-          Description=CS740 hypervisor VXLAN bridge
+          Description=CS740 hypervisor VXLAN attachment
           Wants=network-online.target
           After=network-online.target
           Before=libvirtd.service
@@ -55,9 +59,22 @@
           [Install]
           WantedBy=multi-user.target
 
+    - name: Prepare parent devices before reconciling VM attachments
+      ansible.builtin.command: /usr/local/sbin/cs740-host-vxlan prepare
+      when: (host_vxlan_phase | default('finalize')) == 'prepare'
+      changed_when: true
+
+    - name: Enable the prepared tunnel service without replacing live parents
+      ansible.builtin.systemd_service:
+        name: cs740-host-vxlan
+        enabled: true
+        daemon_reload: true
+      when: (host_vxlan_phase | default('finalize')) == 'prepare'
+
     - name: Reconcile shared VXLAN bridge
       ansible.builtin.systemd_service:
         name: cs740-host-vxlan
         enabled: true
         state: restarted
         daemon_reload: true
+      when: (host_vxlan_phase | default('finalize')) == 'finalize'

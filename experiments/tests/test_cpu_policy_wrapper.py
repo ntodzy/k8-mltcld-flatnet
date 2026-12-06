@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import with_cpu_latency as wrapper
-from cpu_latency import CPULatencyRequest
+from experiments.controls import with_cpu_latency as wrapper
+from experiments.shared.cpu_latency import CPULatencyRequest
 
 
 class CPUPolicyWrapperTests(unittest.TestCase):

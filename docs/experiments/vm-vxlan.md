@@ -17,7 +17,7 @@ NICs, and builds a fresh cluster. VM disks and existing SSH credentials are
 preserved. No manual uninstall or SSH-key installation is needed.
 
 ```bash
-./experiments/setup.py vm-vxlan --reset
+./experiments/controls/setup.py vm-vxlan --reset
 ```
 
 The physical experiment LAN must support MTU **1550** end to end; otherwise
@@ -38,7 +38,7 @@ persists forwarding across reboots. The topology supports at most 254 VMs.
 ## Run
 
 ```bash
-./experiments/run.py vm-vxlan --client worker-1 --server worker-2 \
+./experiments/controls/run.py vm-vxlan --client worker-1 --server worker-2 \
   --duration 30 --samples 5 --streams 4
 ```
 

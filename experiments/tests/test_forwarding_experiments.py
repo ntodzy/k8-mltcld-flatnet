@@ -9,11 +9,11 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import common
-import host_bypass
-import forwarding_trace
-import run as runner
-import setup
+from experiments.shared import common as common
+from experiments.datapaths import host_bypass as host_bypass
+from experiments.tracing import forwarding_trace as forwarding_trace
+from experiments.controls import run as runner
+from experiments.controls import setup as setup
 
 
 class ForwardingExperimentTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class ForwardingExperimentTests(unittest.TestCase):
         for mode in common.BPF_MODES:
             configured=setup.deployment_config(source,mode,Path('/tmp/config'))
             self.assertEqual(configured['hypervisors'][0]['network']['mode'],
-                             'bridge' if mode in common.HOST_VXLAN_MODES else 'direct')
+                             'bridge' if mode in common.HOST_VXLAN_MODES or mode in common.DIRECT_BRIDGE_MODES else 'direct')
             inventory=setup.hypervisor_inventory(source,mode,Path('/tmp/ssh'),'10.75.0.0/24')
             self.assertEqual(inventory['all']['vars']['experiment_mode'],common.base_mode(mode))
         self.assertEqual(source,original)

@@ -70,6 +70,19 @@ class SshAccessTests(unittest.TestCase):
         for name in ('ssh_config', 'guest_inventory.json', 'known_hosts'):
             self.assertEqual((self.generated / name).stat().st_mode & 0o777, 0o600)
 
+    def test_reconcile_preserves_existing_host_keys(self):
+        known_hosts = self.generated / 'known_hosts'
+        known_hosts.write_text('existing-host ssh-ed25519 existing-key\n')
+        source = (ROOT / 'infrastructure/deploy.sh').read_text()
+        start = source.rindex('\nif [[ "${action}" == "apply" ]]; then')
+        end = source.index('\nlog "Deployment', start)
+        script = 'log() { :; }\n' + source[start:end]
+        subprocess.run(['bash', '-Eeuo', 'pipefail', '-c', script], check=True,
+                       env=dict(os.environ, action='apply', SCRIPT_DIR=str(self.directory),
+                                guest_records=str(self.directory / 'records.jsonl'),
+                                private_key=str(self.directory / 'existing key')))
+        self.assertEqual(known_hosts.read_text(), 'existing-host ssh-ed25519 existing-key\n')
+
 
 if __name__ == '__main__':
     unittest.main()

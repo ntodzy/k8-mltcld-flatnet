@@ -1,5 +1,9 @@
 # Direct routing at MTU 1450
 
+For the optional BPF guest profile and full baseline/optimized package, see
+[optimized native routing](direct-1450-bpf.md). That control is prepared locally
+and has not yet been measured on CloudLab.
+
 Cilium uses native routing with an explicit Pod MTU of 1450. The physical
 underlay and guest experiment NICs remain at MTU 1500. Compare the **Pod-to-Pod**
 results with native routing to isolate MTU effects, and with Cilium VXLAN to
@@ -15,7 +19,7 @@ NICs, and builds a fresh cluster. VM disks and existing SSH credentials are
 preserved. No manual uninstall or SSH-key installation is needed.
 
 ```bash
-./experiments/setup.py direct-1450 --reset
+./experiments/controls/setup.py direct-1450 --reset
 ```
 
 Setup restores direct macvtap bridge-mode attachment from the base deployment
@@ -25,7 +29,7 @@ config, stops previous custom tunnels, and restores host and guest NIC MTU
 ## Run
 
 ```bash
-./experiments/run.py direct-1450 --client worker-1 --server worker-2 \
+./experiments/controls/run.py direct-1450 --client worker-1 --server worker-2 \
   --duration 30 --samples 5 --streams 4
 ```
 

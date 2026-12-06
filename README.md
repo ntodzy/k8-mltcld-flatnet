@@ -7,7 +7,7 @@ one worker on host 1, and two workers on host 2.
 ## Configure the CloudLab hosts
 
 ```bash
-./experiments/configure.py
+./experiments/controls/configure.py
 ```
 
 Enter the hostnames and experiment NICs when prompted; press Enter to keep
@@ -17,56 +17,47 @@ See [configuration options](docs/configuration.md) for command-line flags.
 
 ## Experiments
 
-Each guide includes the reset, setup, and measurement commands. Run commands
-from the repository root. Existing hypervisor access, guest keys, and generated
-SSH jump-host configuration are reused; no SSH key setup is needed.
-
-| Experiment | Purpose |
-| --- | --- |
-| [Cilium VXLAN](docs/experiments/vxlan.md) | Cilium-managed overlay baseline, Pod MTU 1450 |
-| [Native routing](docs/experiments/native.md) | Direct Pod forwarding at MTU 1500 |
-| [Same-host VM–VM](docs/experiments/vm-local.md) | Two VMs communicating without crossing the physical link |
-| [Direct MTU 1450](docs/experiments/direct-1450.md) | Isolate reduced-MTU cost without encapsulation |
-| [Per-VM VXLAN](docs/experiments/vm-vxlan.md) | Linux VXLAN inside each VM, inner MTU 1500 |
-| [Hypervisor VXLAN](docs/experiments/host-vxlan.md) | Shared Linux VXLAN on each physical host, inner MTU 1500 |
-| [Per-VM VXLAN MTU 1450](docs/experiments/vm-vxlan-1450.md) | Custom guest tunnel at the same inner MTU as Cilium VXLAN |
-| [Hypervisor VXLAN MTU 1450](docs/experiments/host-vxlan-1450.md) | Shared host tunnel at the same inner MTU as Cilium VXLAN |
-
-Optional [BPF forwarding experiments](docs/experiments/bpf-forwarding.md) add
-separate host bridge pass-through/redirect modes and guest legacy/BPF host-routing
-modes. They have individual setup guides and are excluded from the default eight.
-The [host latency follow-up](docs/experiments/host-latency-optimization.md) tests
-guest BPF forwarding while retaining hypervisor VXLAN, with paired idle-policy controls.
-The [six-case VXLAN head-to-head](docs/experiments/vxlan-head-to-head.md) compares
-Cilium over macvtap, Cilium over a bridge, and host VXLAN with baseline and
-optimized profiles, including a short development smoke option.
-
-For example:
+Start with the [experiment catalogue and directory guide](experiments/README.md):
 
 ```bash
-# Removes the current cluster workloads/state, reboots guests, and rebuilds native routing.
-./experiments/setup.py native --reset
-./experiments/run.py native --client worker-1 --server worker-2
+python3 experiments/cli.py list
+python3 experiments/cli.py plan final --smoke
 ```
 
-The runner uses `cilium connectivity perf` on the controller and saves JSON
-reports, console output, placement/configuration, and whole-run CPU snapshots
-under `results/`. See [runner options and result interpretation](docs/experiments/runner.md).
+The recommended families are physical **host-baseline**, architecture
+**placement**, and component **isolation**. The focused isolation design combines
+queue/affinity controls, forwarding × idle pairs and package removals on both host VXLAN/bridge and a matched native/bridge control:
+900 ordinary invocations; `--design factorial` enables all combinations in 2,430 runs.
+Isolation includes separate RR/Single/Four Stream queue/scheduler diagnostics and
+adjacent untraced references automatically; these add time and stay outside primary means.
+Placement batches cross-host and cross-VM same-host controls in each rebuilt
+configuration (1,440 ordinary invocations). Prior evidence is under
+`results/previous/`; new primary and smoke runs go under `results/final/`.
+Plans are offline; live smoke and restoration checks precede primary collection.
+[Paired path controls](docs/experiments/latency-isolation.md), native MTU and the
+historical studies remain separate reproducible evidence.
 
-For final data collection across every mode:
+Implementation files are grouped under `experiments/studies`, `analysis`,
+`controls`, `tracing`, `datapaths`, `shared`, `paper` and `labs`. Use the grouped
+paths or `python3 -m experiments.GROUP.MODULE`; flat compatibility scripts were removed. For an individual experiment:
 
 ```bash
-./experiments/collect.py --background
+# Removes cluster state, reboots guests, and rebuilds native routing.
+python3 experiments/controls/setup.py native --reset
+python3 experiments/controls/run.py native --client worker-1 --server worker-2
 ```
 
-For a comparison of the three VXLAN implementations at inner MTU 1450, see
-[the matched comparison](docs/experiments/matched-vxlan.md).
-
-See [collection options, progress, and resume](docs/experiments/collection.md).
-This resets the cluster between modes and saves all results together.
+See the [runner guide](docs/experiments/runner.md) for Cilium reports and measurement
+scope, and the [catalogue](experiments/README.md) for paired controls, status,
+resume and analysis. All collectors share a lock; never run them concurrently.
+New physical-baseline and attribution automation is locally tested and awaits
+live verification. Historical results retain their own configurations and source
+snapshots; do not resume a primary study with changed sources.
 
 ## References
 
+- [Draft paper with editable Word manuscript and full data appendix](docs/paper-draft.md)
+- [Paper evidence organized into MTU, VXLAN placement and optimization](docs/paper-evidence.md)
 - [Latest primary VXLAN head-to-head: master table, charts and impact analysis](docs/vxlan-head-to-head-impact-report.md)
 - [Completed study results and methodology](report.md)
 - [Which result folders to use: baseline, BPF, idle and throughput](docs/results-guide.md)

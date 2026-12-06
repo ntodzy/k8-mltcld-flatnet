@@ -9,53 +9,77 @@ Read `README.md` first, then the relevant guide under `docs/`. The latest
 continuation notes are in `docs/handoff.md`; packet-path and bypass research
 is in `docs/vxlan-datapath-and-bypass.md`.
 
+## Experiment organization
+
+Use `experiments/cli.py list` and `experiments/README.md` as the question-led
+catalogue. Implementations live in studies/, analysis/, controls/, tracing/,
+datapaths/, shared/, paper/ and labs/. There are no flat compatibility scripts or
+import aliases. Use canonical experiments.GROUP.MODULE imports. Remote agents
+must be read from standalone implementation files. Source snapshots include
+canonical implementations; preserve historical hash guards. Previous evidence
+is archived under results/previous (see archive-index.json). New final family
+collections require results/final/primary or results/final/smoke; optional/manual
+runs have separate supporting/manual subdirectories. Do not modify archived raw
+metadata to rewrite its original provenance paths. Placement defaults to all eight
+architectures and both cross-host / cross-VM same-host scopes, reported separately.
+Attribution defaults to the focused 900-invocation design across host-VXLAN/native bridge; the
+2,430-invocation factorial design is explicit. Do not silently pool either with
+historical component or architecture collections. Attribution requires datapath identity
+in every metadata/group/contrast/idle pair; never pool native and host VXLAN.
+Isolation diagnostics are mandatory for each non-return condition: RR plus Single/Four
+Stream with same-workload references. Bulk uses queue-scheduler trace profile,
+5-second primary window, count-only VXLAN path proof and no full duration probes.
+Keep workload identity in arming/analysis/E4; never label bulk goodput as RR latency.
+Its native control uses guest/Pod MTU 1450 to match host VXLAN, unlike placement
+native-bridge-1450 (guest MTU 1500). --datapaths selects a narrower explicit cohort.
+
 ## User workflow
 
 Expose routine configuration through scripts and flags. The user should not
 need to edit Ansible or Terraform to change CloudLab endpoints, experiment
 interfaces, or select an experiment.
 
-- `experiments/configure.py`: enter hostnames and networking settings; updates
+- `experiments/controls/configure.py`: enter hostnames and networking settings; updates
   the local deployment JSON and preserves existing SSH keys and VM settings.
 - `infrastructure/deploy.sh`: provision/reconcile hypervisors and VMs through
   Ansible and Terraform; refresh generated guest inventory and SSH aliases.
-- `experiments/setup.py MODE --reset`: reset the guest cluster and configure
+- `experiments/controls/setup.py MODE --reset`: reset the guest cluster and configure
   the selected experiment, including NIC attachments and MTUs.
-- `experiments/run.py MODE --client VM --server VM`: run Cilium CLI performance
+- `experiments/controls/run.py MODE --client VM --server VM`: run Cilium CLI performance
   tests and collect reports.
 - Add `--diagnostics` to isolate every sample/path/test and monitor both endpoint
-  VMs and hypervisors. `experiments/diagnostics.py` coordinates remote
+  VMs and hypervisors. `experiments/tracing/diagnostics.py` coordinates remote
   `diagnostic_agent.py` samplers. `--profile` adds perf only in a separate
   diagnostic run. See `docs/experiments/diagnostics.md` for timing/scope limits.
-- `experiments/collect.py --background`: collect all eight modes with consistent
+- `experiments/studies/collect.py --background`: collect all eight modes with consistent
   parameters and endpoint placement, cluster resets, host NIC audits, a metrics
   CSV, and resumable per-mode attempts. Respect its shared collection lock.
   `--resume DIR --use-current-setup` reuses a matching successful current setup
   for only the first unfinished mode; later modes rebuild normally. It creates
   a new measurement attempt and records the reused setup without rerunning reset.
-- `experiments/hypervisors.py`: optional QEMU/KVM preparation, host NIC tuning,
+- `experiments/controls/hypervisors.py`: optional QEMU/KVM preparation, host NIC tuning,
   audits, and restoration of saved NIC settings. This is separate from the
   hostname configuration wizard.
-- `experiments/aggregate.py ATTEMPT [ATTEMPT ...]`: read-only aggregation of
+- `experiments/analysis/aggregate.py ATTEMPT [ATTEMPT ...]`: read-only aggregation of
   saved measurements into Markdown/CSV/JSON and Matplotlib SVG/PNG figures.
   Preserve phase/sample identity; do not double-count mirrored reports or
   host-wide counters repeated in per-core CSV rows. See `docs/experiments/aggregation.md`.
-- `experiments/study.py --background`: complete rerun and targeted host-VXLAN
+- `experiments/studies/study.py --background`: complete rerun and targeted host-VXLAN
   queue/profile/bridge controls. Reuse its collection lock, preserve retry
-  history, and restore queue baselines. `experiments/queues.py` changes only
+  history, and restore queue baselines. `experiments/controls/queues.py` changes only
   worker experiment NIC drivers and gracefully restarts those workers.
-  `experiments/affinity.py` pins/restores only managed worker vhost tasks; discover
+  `experiments/controls/affinity.py` pins/restores only managed worker vhost tasks; discover
   both QEMU task-group members and legacy separate vhost processes. Restore
   affinity before queue changes replace task IDs. Status watching defaults to
   300 seconds; keep scientific sampling independent of orchestration polling.
-- `experiments/latency_study.py`: paired tunnel/bypass latency controls with
+- `experiments/studies/latency_study.py`: paired tunnel/bypass latency controls with
   unchanged VM boots/attachments within each custom mode. Temporary state is
   `generated/path-control.json`; the runner requires explicit acknowledgement
   and validates live routes/bridge ports. Route protocol 243 is reserved for
   temporary bypass routes; 242 remains the custom tunnel route protocol.
   Restore the tunnel path before changing modes. Keep instrumented timing runs
   separate from primary latency pairs; inclusive probe durations are not additive.
-- `experiments/vxlan_bpf_lab.py --host ALIAS`: optional TC redirect correctness
+- `experiments/labs/vxlan_bpf_lab.py --host ALIAS`: optional TC redirect correctness
   prototype in disposable namespaces on a configured hypervisor. Never attach
   its programs to Cilium-managed interfaces. It shares the collection lock,
   retains Linux VXLAN, and produces no comparable cluster performance samples.
@@ -69,7 +93,7 @@ interfaces, or select an experiment.
   Keep the controls distinct. Host mode multiple samples require diagnostics;
   all host BPF runs require Pod-only traffic. `forwarding-control.json` blocks
   normal runs/setup after an unverified cleanup. See `docs/experiments/bpf-forwarding.md`.
-  `experiments/forwarding_trace.py MODE` is an optional separate instrumented
+  `experiments/tracing/forwarding_trace.py MODE` is an optional separate instrumented
   RR check using the existing four-machine tracer and worker-1/worker-2 pair;
   do not pool its measurements with untraced collection phases.
 - `host_latency_study.py` compares unchanged-boot default/10µs hypervisor idle

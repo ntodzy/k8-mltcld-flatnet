@@ -3,7 +3,7 @@
 Run all eight experiment modes with one command from the repository root:
 
 ```bash
-./experiments/collect.py --background
+./experiments/studies/collect.py --background
 ```
 
 The script prints a process ID and a results directory, then continues in the
@@ -42,30 +42,30 @@ No Cilium eBPF tuning profile is silently enabled.
 
 ```bash
 # Preview the plan without contacting hosts or writing result files.
-./experiments/collect.py --dry-run
+./experiments/studies/collect.py --dry-run
 
 # Three complete rounds, reversing mode order on alternating rounds.
-./experiments/collect.py --rounds 3 --background
+./experiments/studies/collect.py --rounds 3 --background
 
 # Explicit endpoint pairs, tuning profile, and measurement parameters.
-./experiments/collect.py --client worker-1 --server worker-2 \
+./experiments/studies/collect.py --client worker-1 --server worker-2 \
   --local-client worker-2 --local-server worker-3 \
   --host-profile optimized --samples 5 --duration 30 --streams 4 --background
 
 # Collect only a matched subset.
-./experiments/collect.py --modes vxlan direct-1450 --background
+./experiments/studies/collect.py --modes vxlan direct-1450 --background
 
 # Separate samples/tests and monitor both VMs and hypervisors.
-./experiments/collect.py --modes direct-1450 vxlan --diagnostics --background
+./experiments/studies/collect.py --modes direct-1450 vxlan --diagnostics --background
 
 # Latency only: omit single/multistream throughput workloads.
-./experiments/collect.py --modes direct-1450 vxlan --diagnostics --test-type rr --background
+./experiments/studies/collect.py --modes direct-1450 vxlan --diagnostics --test-type rr --background
 ```
 
 For the three implementations at equal inner MTU, use:
 
 ```bash
-./experiments/collect.py --modes vxlan vm-vxlan-1450 host-vxlan-1450 \
+./experiments/studies/collect.py --modes vxlan vm-vxlan-1450 host-vxlan-1450 \
   --pod-only --background
 ```
 
@@ -105,13 +105,13 @@ Results are stored in `results/collection-UTC_TIMESTAMP/`:
 To see whether the latest collection or matched comparison has finished:
 
 ```bash
-./experiments/status.py
+./experiments/controls/status.py
 ```
 
 To watch it and return to the shell automatically when it finishes:
 
 ```bash
-./experiments/status.py --watch
+./experiments/controls/status.py --watch
 ```
 
 It refreshes every 10 seconds, prints `DONE` on success or `FAILED` on failure,
@@ -119,7 +119,7 @@ and exits (zero on success, nonzero on failure). Watching does not control or
 stop the experiment; Ctrl+C stops only the watcher. To select a specific run:
 
 ```bash
-./experiments/status.py --directory results/collection-TIMESTAMP --watch
+./experiments/controls/status.py --directory results/collection-TIMESTAMP --watch
 ```
 
 The background launcher prints that exact watch command. Detailed logs remain
@@ -132,7 +132,7 @@ Failure stops the collection; previous results and failed-attempt logs remain.
 To retry the failed mode and continue:
 
 ```bash
-./experiments/collect.py --resume results/collection-TIMESTAMP --background
+./experiments/studies/collect.py --resume results/collection-TIMESTAMP --background
 ```
 
 Resume uses the saved parameters and skips successful modes. It creates a new
@@ -142,10 +142,10 @@ silently combined. The cluster remains in the last successfully configured
 mode, or in a partial setup after a failure; resume resets it before retrying.
 
 If setup failed and you have already repaired it by successfully running
-`experiments/setup.py MODE`, resume using that current setup:
+`experiments/controls/setup.py MODE`, resume using that current setup:
 
 ```bash
-./experiments/collect.py --resume results/collection-TIMESTAMP \
+./experiments/studies/collect.py --resume results/collection-TIMESTAMP \
   --use-current-setup --background
 ```
 
@@ -164,7 +164,7 @@ reset, and `setup_source` provenance in `collection.json`. The reuse request is
 not saved as a default for future resumes. Preview without executing anything:
 
 ```bash
-./experiments/collect.py --resume results/collection-TIMESTAMP \
+./experiments/studies/collect.py --resume results/collection-TIMESTAMP \
   --use-current-setup --dry-run
 ```
 

@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 EXPERIMENTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EXPERIMENTS))
-import hypervisors
-from common import ROOT
+from experiments.controls import hypervisors as hypervisors
+from experiments.shared.common import ROOT
 
 SPEC = importlib.util.spec_from_file_location('host_tuner', ROOT / 'infrastructure/ansible/roles/hypervisor_network/files/configure-network.py')
 tuner = importlib.util.module_from_spec(SPEC)

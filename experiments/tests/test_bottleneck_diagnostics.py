@@ -6,14 +6,14 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import diagnostic_agent
-import diagnostics
-import setup
-import study
-import analyze_study
-import affinity_agent
-from common import ROOT, mtu_profile
-from queue_agent import driver_xml
+from experiments.tracing import diagnostic_agent as diagnostic_agent
+from experiments.tracing import diagnostics as diagnostics
+from experiments.controls import setup as setup
+from experiments.studies import study as study
+from experiments.analysis import analyze_study as analyze_study
+from experiments.controls import affinity_agent as affinity_agent
+from experiments.shared.common import ROOT, mtu_profile
+from experiments.controls.queue_agent import driver_xml
 from test_diagnostics import record
 
 
@@ -88,7 +88,7 @@ class BottleneckTests(unittest.TestCase):
         self.assertEqual(result['hypervisor-node1/busiest_vhost_cpu'], [80])
 
     def test_overnight_plan_reruns_all_modes_without_contention_or_tuning(self):
-        from common import MODES
+        from experiments.shared.common import MODES
         plan = study.plan()
         baselines = {step['mode'] for step in plan if step['kind'] == 'measurement' and step['name'].endswith('baseline')}
         self.assertEqual(baselines, set(MODES) | {'bridge-1450'})

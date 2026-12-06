@@ -49,7 +49,7 @@ during a performance sample. Keep host BPF result directories under `results/`
 so interrupted-session recovery can validate their ownership records.
 
 ```bash
-./experiments/collect.py \
+./experiments/studies/collect.py \
   --modes host-vxlan-1450 host-vxlan-bpf-pass-1450 host-vxlan-bpf-1450 \
           vm-vxlan-1450 vm-vxlan-bpf-legacy-1450 vm-vxlan-bpf-1450 \
   --client worker-1 --server worker-2 --pod-only --diagnostics \
@@ -59,7 +59,7 @@ so interrupted-session recovery can validate their ownership records.
 This resets/rebuilds the cluster between modes and collects the usual Cilium CLI
 RR, single-stream and multistream workloads with endpoint/hypervisor diagnostics.
 It preserves raw reports, mode labels, setup logs, retries and host NIC audits.
-Resume with `./experiments/collect.py --resume RESULTS_DIRECTORY --background`.
+Resume with `./experiments/studies/collect.py --resume RESULTS_DIRECTORY --background`.
 Default `collect.py` still runs the original eight modes.
 
 For a shorter exploratory collection use `--duration 15 --samples 3`. Do not
@@ -74,7 +74,7 @@ this omits the two throughput workloads and their repeated setup delays.
 Use existing aggregation for completed attempts, preserving each mode:
 
 ```bash
-./experiments/aggregate.py RESULTS_DIRECTORY/02-host-vxlan-bpf-pass-1450-attempt-1 \
+./experiments/analysis/aggregate.py RESULTS_DIRECTORY/02-host-vxlan-bpf-pass-1450-attempt-1 \
                            RESULTS_DIRECTORY/03-host-vxlan-bpf-1450-attempt-1
 ```
 
@@ -120,9 +120,9 @@ which now combines network and host routing on one line.
 For a separate instrumented path check on the prepared mode:
 
 ```bash
-./experiments/forwarding_trace.py vm-vxlan-bpf-1450
+./experiments/tracing/forwarding_trace.py vm-vxlan-bpf-1450
 # Or, after preparing its matched control:
-./experiments/forwarding_trace.py vm-vxlan-bpf-legacy-1450
+./experiments/tracing/forwarding_trace.py vm-vxlan-bpf-legacy-1450
 ```
 
 This optional utility uses the existing four-machine tracer with worker-1 as
@@ -160,7 +160,7 @@ recorded exact device, preference 49174, handle 0xc740 and program ID.
 After the owning runner has exited, first try the ownership-checked recovery:
 
 ```bash
-python3 experiments/host_bypass.py --restore
+python3 experiments/datapaths/host_bypass.py --restore
 ```
 
 It takes the collection lock, refuses a still-existing owner PID, uses recorded
@@ -171,7 +171,7 @@ proof requires inspection rather than flushing unrelated filters.
 After successful cleanup, return to the baseline with:
 
 ```bash
-./experiments/setup.py host-vxlan-1450 --reset
+./experiments/controls/setup.py host-vxlan-1450 --reset
 ```
 
 This resets Kubernetes and reboots guests, recreates the original host overlay,
@@ -181,7 +181,7 @@ prepared, as with existing collections.
 
 If only the two host BPF modes were used on the same prepared topology, a
 lighter label restoration is available after verified filter cleanup:
-`./experiments/setup.py host-vxlan-1450 --reuse-base`. It changes no VM or Cilium
+`./experiments/controls/setup.py host-vxlan-1450 --reuse-base`. It changes no VM or Cilium
 settings. It cannot restore a cluster that used either guest forwarding profile.
 
 Individual mode setup/run commands are in the four linked experiment guides:
@@ -197,30 +197,30 @@ worker-1/worker-2. These are smoke tests, not estimates of performance improveme
 
 | Mode | Validation evidence |
 | --- | --- |
-| Host pass-through | [Passed CLI run and per-direction counters](../../results/bpf-integration-smoke-20261125T171045.529636Z/host-vxlan-bpf-pass-1450/metadata.json); 4,885–4,889 matched/passed packets per attachment, zero redirects |
-| Host redirect | [Passed CLI run and per-direction counters](../../results/bpf-integration-smoke-20261125T171045.529636Z/host-vxlan-bpf-1450/metadata.json); 4,942–4,946 matched/redirected packets per attachment |
-| Guest legacy prerequisite control | [Passed diagnostic run](../../results/bpf-forwarding-validation-20261125T172708.253081Z/01-vm-vxlan-bpf-legacy-1450-attempt-2/measurement/metadata.json); Native/Legacy status on both agents and tunnel receipts at both ends |
-| Guest BPF host routing | [Passed diagnostic run](../../results/bpf-forwarding-validation-20261125T172708.253081Z/02-vm-vxlan-bpf-1450-attempt-1/measurement/metadata.json); Native/BPF status on both agents and tunnel receipts at both ends |
+| Host pass-through | [Passed CLI run and per-direction counters](../../results/previous/bpf-integration-smoke-20261125T171045.529636Z/host-vxlan-bpf-pass-1450/metadata.json); 4,885–4,889 matched/passed packets per attachment, zero redirects |
+| Host redirect | [Passed CLI run and per-direction counters](../../results/previous/bpf-integration-smoke-20261125T171045.529636Z/host-vxlan-bpf-1450/metadata.json); 4,942–4,946 matched/redirected packets per attachment |
+| Guest legacy prerequisite control | [Passed diagnostic run](../../results/previous/bpf-forwarding-validation-20261125T172708.253081Z/01-vm-vxlan-bpf-legacy-1450-attempt-2/measurement/metadata.json); Native/Legacy status on both agents and tunnel receipts at both ends |
+| Guest BPF host routing | [Passed diagnostic run](../../results/previous/bpf-forwarding-validation-20261125T172708.253081Z/02-vm-vxlan-bpf-1450-attempt-1/measurement/metadata.json); Native/BPF status on both agents and tunnel receipts at both ends |
 
-The [collector manifest](../../results/bpf-forwarding-validation-20261125T172708.253081Z/collection.json)
+The [collector manifest](../../results/previous/bpf-forwarding-validation-20261125T172708.253081Z/collection.json)
 also records a passed final host-baseline rebuild/measurement. Failed status-format
 and TX-counter validation attempts are retained separately and excluded from its
 successful attempt selection. The control measurement was resumed using its
 current successful setup rather than rebuilt after the counter-check correction.
 
-A separate [integrated host trace](../../results/integrated-host-bpf-trace-20261125T175202.363427Z/trace/trace-metadata.json)
+A separate [integrated host trace](../../results/previous/integrated-host-bpf-trace-20261125T175202.363427Z/trace/trace-metadata.json)
 validated the new tracing wrapper, diagnostics, Pod identity checks and filter
 cleanup. During its active tracing window, the two hypervisors recorded 10,274
 and 10,272 `vxlan_xmit` calls and zero selected Pod-TCP `br_forward` calls. This
 confirms execution of Linux VXLAN with the bridge shortcut for the observed
 traffic; it does not establish an uninstrumented latency gain. Raw observations
-are exported as [CSV](../../results/integrated-host-bpf-trace-20261125T175202.363427Z/trace/kernel-observations.csv)
+are exported as [CSV](../../results/previous/integrated-host-bpf-trace-20261125T175202.363427Z/trace/kernel-observations.csv)
 and JSON alongside the generated probe programs. The additional transmit-endpoint
 guard was checked against these real observations and covered by a regression test.
 
 The repository suite passes **108 unit tests**. The completed paper dataset is
 unchanged; none of these short or instrumented samples are pooled into it.
-The [final read-only audit](../../results/integrated-host-bpf-trace-20261125T175202.363427Z/final-audit.json)
+The [final read-only audit](../../results/previous/integrated-host-bpf-trace-20261125T175202.363427Z/final-audit.json)
 passed: original host-vxlan-1450 and baseline Cilium routing/masquerading restored,
 all nodes Ready, kube-proxy running, guest queues one, original worker CPU masks,
 MTUs restored, base config hash unchanged, and no remaining prototype filters,

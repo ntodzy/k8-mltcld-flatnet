@@ -1,27 +1,27 @@
 # Aggregate measurements and plot attempts
 
-`experiments/aggregate.py` reads saved results locally. It performs no SSH,
+`experiments/analysis/aggregate.py` reads saved results locally. It performs no SSH,
 cluster setup, or measurements, and never edits the input artifacts. Pass an
 attempt directory, its `measurement/` directory, or an individual diagnostic
 phase directory. Pass several inputs to compare attempts without pooling them.
 
 ```bash
 # Summarize one attempt, including every completed diagnostic phase.
-./experiments/aggregate.py \
+./experiments/analysis/aggregate.py \
   results/collection-TIMESTAMP/01-vxlan-attempt-1
 
 # Compare two attempts in one report and set a new output directory.
-./experiments/aggregate.py \
+./experiments/analysis/aggregate.py \
   results/collection-TIMESTAMP/01-vxlan-attempt-1 \
   results/collection-TIMESTAMP/02-vm-vxlan-1450-attempt-1 \
   --output results/vxlan-comparison
 
 # Summarize one phase.
-./experiments/aggregate.py \
+./experiments/analysis/aggregate.py \
   results/collection-TIMESTAMP/01-vxlan-attempt-1/measurement/phases/sample-01-pod-single
 
 # Explicitly take a snapshot of completed phases from a running/failed attempt.
-./experiments/aggregate.py results/collection-TIMESTAMP/02-vm-vxlan-1450-attempt-1 \
+./experiments/analysis/aggregate.py results/collection-TIMESTAMP/02-vm-vxlan-1450-attempt-1 \
   --allow-partial
 ```
 
@@ -42,7 +42,7 @@ In a Python virtual environment:
 ```bash
 python3 -m venv /tmp/cs740-analysis
 /tmp/cs740-analysis/bin/python -m pip install -r experiments/requirements-analysis.txt
-/tmp/cs740-analysis/bin/python experiments/aggregate.py PATH_TO_ATTEMPT
+/tmp/cs740-analysis/bin/python experiments/analysis/aggregate.py PATH_TO_ATTEMPT
 ```
 
 On NixOS, a Nix-provided Python environment avoids shared-library issues from
@@ -50,7 +50,7 @@ ordinary binary wheels:
 
 ```bash
 nix-shell -p 'python3.withPackages (ps: [ ps.matplotlib ])' \
-  --run 'python3 experiments/aggregate.py PATH_TO_ATTEMPT'
+  --run 'python3 experiments/analysis/aggregate.py PATH_TO_ATTEMPT'
 ```
 
 Use `--no-plots` for dependency-free Markdown/CSV/JSON output. A missing or

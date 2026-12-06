@@ -12,8 +12,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import diagnostics
-import run as runner
+from experiments.tracing import diagnostics as diagnostics
+from experiments.controls import run as runner
 
 
 def args(**changes):

@@ -17,7 +17,7 @@ NICs, and builds a fresh cluster. VM disks and existing SSH credentials are
 preserved. No manual uninstall or SSH-key installation is needed.
 
 ```bash
-./experiments/setup.py host-vxlan --reset
+./experiments/controls/setup.py host-vxlan --reset
 ```
 
 The physical experiment LAN must support MTU **1550** end to end; otherwise
@@ -35,7 +35,7 @@ persisted by `cs740-host-vxlan.service`.
 ## Run
 
 ```bash
-./experiments/run.py host-vxlan --client worker-1 --server worker-2 \
+./experiments/controls/run.py host-vxlan --client worker-1 --server worker-2 \
   --duration 30 --samples 5 --streams 4
 ```
 

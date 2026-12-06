@@ -12,31 +12,146 @@ from unittest.mock import patch
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import common
-import setup
-import run as runner
-import head_to_head as study
-import head_to_head_path as path_check
-from analyze_head_to_head import block_means, summarize, contrasts, load
+from experiments.shared import common as common
+from experiments.controls import setup as setup
+from experiments.controls import run as runner
+from experiments.studies import head_to_head as study
+from experiments.datapaths import head_to_head_path as path_check
+from experiments.analysis.analyze_head_to_head import block_means, summarize, contrasts, load
+from experiments.analysis import analyze_head_to_head as analyzer
 
 
 class HeadToHeadTests(unittest.TestCase):
-    def test_six_cells_per_rebuild_and_recorded_order(self):
+    def test_sixteen_final_cells_per_rebuild_and_recorded_order(self):
         steps = study.plan(3, 42)
-        self.assertEqual(len(steps), 18)
+        self.assertEqual(len(steps), 48)
         self.assertEqual(steps, study.plan(3, 42))
         self.assertNotEqual(steps, study.plan(3, 43))
-        expected = {(a,p) for a in study.ARCHITECTURES for p in ('baseline','optimized')}
+        expected = {(a,p) for a in study.AVAILABLE_ARCHITECTURES for p in ('baseline','optimized')}
         for block in range(1,4):
             selected = [s for s in steps if s['block']==block]
             self.assertEqual({(s['architecture'],s['profile']) for s in selected}, expected)
-        self.assertEqual(len({s['name'] for s in steps}), 18)
+        self.assertEqual(len({s['name'] for s in steps}), 48)
 
-    def test_six_blocks_cover_every_order_position(self):
-        steps = study.plan(6,42)
-        for architecture in study.ARCHITECTURES:
+    def test_native_selection_uses_fresh_paired_cells(self):
+        self.assertEqual(len(study.plan(3, 42)), 48)
+        steps = study.plan(3, 42, ['native-macvtap'])
+        self.assertEqual(len(steps), 6)
+        for block in range(1, 4):
+            self.assertEqual({s['mode'] for s in steps if s['block'] == block},
+                             {'direct-1450', 'direct-1450-bpf'})
+        for selection in ([], ['native-macvtap']*2, ['unknown']):
+            with self.assertRaises(ValueError):
+                study.plan(3, 42, selection)
+
+    def test_native_optimized_profile_keeps_direct_attachment_mtu_and_no_tunnel(self):
+        mode = 'direct-1450-bpf'
+        source = json.loads((common.ROOT/'infrastructure/config.example.json').read_text())
+        original = copy.deepcopy(source)
+        configured = setup.deployment_config(source, mode, Path('/tmp'))
+        self.assertEqual(source, original)
+        self.assertEqual(common.base_mode(mode), 'direct-1450')
+        self.assertEqual(common.forwarding_profile(mode), 'bpf')
+        self.assertNotIn(mode, common.MODES)
+        self.assertIn(mode, common.ALL_MODES)
+        self.assertEqual(common.mtu_profile(mode), dict(inner_mtu=1450, guest_mtu=1500,
+                                                      physical_mtu=1500, cilium_mtu=1450))
+        for host in configured['hypervisors']:
+            self.assertEqual(host['network']['mode'], 'direct')
+            self.assertEqual(host['network']['mtu'], 1500)
+        inventory = setup.hypervisor_inventory(source, mode, Path('/tmp/ssh'), '10.75.0.0/24')
+        self.assertEqual(inventory['all']['vars']['experiment_mode'], 'direct-1450')
+        self.assertFalse(inventory['all']['vars']['experiment_direct_bridge'])
+        runner.validate_runtime_routing({'routing': {'inter-host-routing-mode': 'Native',
+                                                    'intra-host-routing-mode': 'BPF'}}, mode)
+        with self.assertRaises(ValueError):
+            runner.validate_runtime_routing({'routing': {'inter-host-routing-mode': 'Tunnel',
+                                                        'intra-host-routing-mode': 'BPF'}}, mode)
+        with self.assertRaises(ValueError):
+            runner.validate_forwarding({'kube-proxy-replacement': 'false'}, mode)
+
+    def test_native_control_requires_both_pod_cidrs_excluded_from_masquerading(self):
+        cidrs = ['10.244.1.0/24', '10.244.2.0/24']
+        runner.validate_native_cidr({'ipv4-native-routing-cidr': '10.244.0.0/16'}, cidrs)
+        for data in ({}, {'ipv4-native-routing-cidr': '10.244.1.0/24'},
+                     {'ipv4-native-routing-cidr': 'invalid'}):
+            with self.assertRaises(ValueError):
+                runner.validate_native_cidr(data, cidrs)
+
+    def test_native_capture_requires_original_pod_ips_and_rejects_tunneling(self):
+        import ipaddress
+        def ip(src, dst, protocol):
+            return struct.pack('!BBHHHBBH4s4s', 0x45, 0, 1450, 1, 0x4000, 64, protocol, 0,
+                               ipaddress.IPv4Address(src).packed, ipaddress.IPv4Address(dst).packed)
+        eth = bytes(12)+b'\x08\x00'
+        ips = {'10.244.1.2', '10.244.2.3'}
+        native = eth+ip('10.244.1.2', '10.244.2.3', 6)+bytes(20)
+        tunnel = eth+ip('10.74.0.1', '10.74.0.2', 17)+struct.pack('!HHHH', 50000, 4789, 1480, 0)
+        tunnel += b'\x08'+bytes(7)+native
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'capture.pcap'
+            def write(frames):
+                path.write_bytes(struct.pack('<IHHIIII', 0xa1b2c3d4, 2, 4, 0, 0, 128, 1)+
+                    b''.join(struct.pack('<IIII', 0, 0, len(f), len(f))+f for f in frames))
+            write([native])
+            proof = path_check.validate_native_packets(path_check.vxlan_packets(path, ips, native=True))
+            self.assertTrue(proof['source_ips_preserved'])
+            self.assertEqual(proof['ip_max_length'], 1450)
+            with self.assertRaises(ValueError):
+                path_check.validate_native_packets(path_check.vxlan_packets(path, {'10.74.0.1', '10.244.2.3'}, native=True))
+            write([native, tunnel])
+            with self.assertRaisesRegex(ValueError, 'Encapsulated'):
+                path_check.validate_native_packets(path_check.vxlan_packets(path, ips, native=True))
+        expression = path_check.capture_filter(['10.244.1.0/24', '10.244.2.0/24'], native=True)
+        self.assertIn('src net 10.244.1.0/24', expression)
+        self.assertIn('port 8472 or port 4789', expression)
+
+    def test_native_contrasts_keep_package_and_architecture_comparisons_separate(self):
+        rows = [dict(architecture=a, profile=p, block=1, workload='multi', four_gbps=v)
+                for a,p,v in [('native-macvtap','baseline',8), ('native-macvtap','optimized',9),
+                              ('cilium-macvtap','optimized',4)]]
+        differences = contrasts(rows)
+        package = next(r for r in differences if r['comparison'] == 'native-macvtap optimized vs baseline')
+        self.assertEqual(package['change_percent'], 12.5)
+        comparison = next(r for r in differences if r['comparison'] == 'optimized cilium-macvtap vs native macvtap')
+        self.assertEqual(comparison['reference'], 9)
+        self.assertEqual(comparison['treatment'], 4)
+
+    def test_native_only_analysis_does_not_omit_native_or_add_unmeasured_vxlan_rows(self):
+        rows = [dict(architecture='native-macvtap', profile=p, block=b, workload='multi',
+                     four_gbps=8 if p == 'baseline' else 9)
+                for p in ('baseline', 'optimized') for b in (1, 2, 3)]
+        state = dict(smoke=False, architectures=['native-macvtap'],
+                     plan=[dict(architecture='native-macvtap')])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(analyzer, 'load', return_value=(state, rows)):
+            report = analyzer.report(Path(tmp), Path(tmp)/'analysis', plots=False).read_text()
+            self.assertIn('| native-macvtap |', report)
+            self.assertNotIn('| cilium-macvtap |', report)
+            self.assertIn('8.000', report)
+            self.assertIn('9.000', report)
+
+    def test_resume_cannot_add_native_to_a_saved_vxlan_collection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'infrastructure').mkdir()
+            config = root/'infrastructure/config.json'
+            config.write_text('{}')
+            directory = root/'result'
+            directory.mkdir()
+            state = dict(study_type='vxlan-head-to-head', config_sha256=hashlib.sha256(config.read_bytes()).hexdigest(),
+                         architectures=['cilium-macvtap'], plan=study.plan(3, 42, ['cilium-macvtap']))
+            (directory/'collection.json').write_text(json.dumps(state))
+            with patch.object(study, 'ROOT', root), patch.object(study, 'source_files', return_value=[]), \
+                 patch.object(sys, 'argv', ['head_to_head.py', '--resume', str(directory),
+                                           '--architectures', 'native-macvtap', '--dry-run']):
+                with self.assertRaisesRegex(ValueError, 'Cannot change architectures'):
+                    study.main()
+
+    def test_sixteen_blocks_cover_every_final_order_position(self):
+        steps = study.plan(16,42)
+        for architecture in study.AVAILABLE_ARCHITECTURES:
             for profile in ('baseline','optimized'):
-                self.assertEqual({i%6 for i,s in enumerate(steps) if (s['architecture'],s['profile'])==(architecture,profile)},set(range(6)))
+                self.assertEqual({i%16 for i,s in enumerate(steps) if (s['architecture'],s['profile'])==(architecture,profile)},set(range(16)))
 
     def test_cilium_attachment_variants_preserve_base_and_default_suite(self):
         source = json.loads((common.ROOT/'infrastructure/config.example.json').read_text())
@@ -136,13 +251,13 @@ class HeadToHeadTests(unittest.TestCase):
     def test_partial_pin_failure_restores_affinity_before_replacing_queues(self):
         events=[]
         def configure(*args,**kwargs):events.append('queues-'+str(kwargs['queues']))
-        def pin(*args):
+        def pin(*args,**kwargs):
             events.append('pin')
             raise RuntimeError('injected partial pin failure')
         with tempfile.TemporaryDirectory() as tmp, patch.object(study,'run_logged'), \
              patch.object(study.queues,'configure',side_effect=configure), \
              patch.object(study.affinity,'configure',side_effect=pin), \
-             patch.object(study,'restore_affinity',side_effect=lambda _:events.append('restore')):
+             patch.object(study,'restore_affinity',side_effect=lambda *args:events.append('restore')):
             with self.assertRaisesRegex(RuntimeError,'partial pin'):
                 study.execute_case(Path(tmp),dict(mode='vxlan-bpf',profile='optimized'),{},Path(tmp))
         self.assertEqual(events,['queues-2','pin','restore','queues-1'])
@@ -232,7 +347,7 @@ class HeadToHeadTests(unittest.TestCase):
             config=root/'infrastructure/config.json';config.write_text('{}')
             source=root/'runner.py';source.write_text('new source')
             d=root/'result';d.mkdir()
-            state=dict(study_type='vxlan-head-to-head',smoke=True,git_snapshot='old-git',
+            state=dict(study_type='vxlan-head-to-head',smoke=True,samples=1,scopes=['cross-host','same-host'],git_snapshot='old-git',
                        config_sha256=hashlib.sha256(config.read_bytes()).hexdigest(),source_sha256={'runner.py':'old-hash'},
                        plan=[dict(status='passed',attempts=[dict(directory='old-attempt',status='passed')])])
             original=json.dumps(state);(d/'collection.json').write_text(original)

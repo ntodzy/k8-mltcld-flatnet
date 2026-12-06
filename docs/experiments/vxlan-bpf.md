@@ -10,8 +10,8 @@ Run from the repository root after any active collection has finished:
 ```bash
 # Fresh cluster is required for the changed service/forwarding prerequisites.
 # Reset removes workloads/state and reboots guests, preserving disks and SSH keys.
-python3 experiments/setup.py vxlan-bpf --reset
-python3 experiments/run.py vxlan-bpf --client worker-1 --server worker-2 \
+python3 experiments/controls/setup.py vxlan-bpf --reset
+python3 experiments/controls/run.py vxlan-bpf --client worker-1 --server worker-2 \
   --pod-only --diagnostics --samples 5 --duration 30
 ```
 
@@ -23,5 +23,5 @@ package and its matched baseline; it normalizes and verifies these settings.
 To restore the original guest profile and kube-proxy:
 
 ```bash
-python3 experiments/setup.py vxlan --reset
+python3 experiments/controls/setup.py vxlan --reset
 ```

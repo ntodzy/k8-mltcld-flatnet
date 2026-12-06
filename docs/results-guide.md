@@ -1,5 +1,9 @@
 # Which results to use
 
+For the paper's three-stage narrative, use the
+[curated MTU → placement → optimization folder](paper-evidence.md), which
+contains selected copies of raw attempts, figures, tables and provenance.
+
 This is the result-selection index for the paper and presentation. Use the
 groups below separately. The word **baseline/no additional optimizations** means
 we switched networking modes while keeping the existing experiment settings
@@ -14,7 +18,9 @@ twice, or select a failed attempt because it contains a performance JSON file.
 
 ## Latest primary study — matched architectures and combined optimizations
 
-Use [`results/vxlan-head-to-head-20261127T204024.237020Z/`](../results/vxlan-head-to-head-20261127T204024.237020Z/)
+The newer native and host-macvtap extension is **measured in one completed rebuild block**, not three. Use only the six passed block-1 cases in `results/previous/new-trials-20261201/primary/collection.json`: native/macvtap, host VXLAN/bridge and host VXLAN/macvtap, each baseline and optimized. Each case has five 30-second observations per workload (90 complete observations total). Failed and incomplete block-2 attempts are excluded. Revised manuscript T27 and `results/previous/paper-revision-20261202/new-block-observations.csv` preserve that selection. Its within-setup SD is not between-rebuild variability; do not pool it with the completed collection below.
+
+Use [`results/previous/vxlan-head-to-head-20261127T204024.237020Z/`](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/)
 for the completed Cilium/macvtap, Cilium/bridge and host-VXLAN comparison, each
 baseline and optimized. All 18 cases / 270 ordinary 30-second workload invocations
 passed on their first attempts. Source ec87ccf remained fixed. There are three
@@ -22,11 +28,11 @@ fresh cluster rebuilds and five repetitions per workload per case, yielding
 15 invocations per metric/configuration. Rebuild means receive equal weight.
 
 - [Separate impact analysis and master table](vxlan-head-to-head-impact-report.md)
-- [Generated report and SVG/PNG charts](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/report.md)
-- [Master table CSV](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/master-table.csv)
-- [Individual observations and exact sources](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/observations.csv)
-- [Coverage and source audit](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/collection-audit.json)
-- [Separate fresh live restoration verification](../results/vxlan-head-to-head-20261127T204024.237020Z/supervision/final-live-verification.json)
+- [Generated report and SVG/PNG charts](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/report.md)
+- [Master table CSV](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/master-table.csv)
+- [Individual observations and exact sources](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/observations.csv)
+- [Coverage and source audit](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/collection-audit.json)
+- [Separate fresh live restoration verification](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/supervision/final-live-verification.json)
 
 Accepted attempt pattern: `block-NN-ARCHITECTURE-PROFILE-attempt-1/`, for all
 three blocks and all six entries in `collection.json`. Ordinary observations
@@ -54,7 +60,7 @@ part of these selected baseline measurements.
 
 ### A1 — Original matched-MTU head-to-head
 
-Root: [`results/collection-20261125T020122.055126Z/`](../results/collection-20261125T020122.055126Z/).
+Root: [`results/previous/collection-20261125T020122.055126Z/`](../results/previous/collection-20261125T020122.055126Z/).
 Five 30-second Pod-only runs each of RR, single-stream and four-stream throughput;
 inner MTU 1450, physical MTU 1500, worker-1 → worker-2.
 
@@ -75,7 +81,7 @@ Host-namespace TCP counters from an early run are not ordinary Pod TCP counters.
 
 ### A2 — Primary monitored rerun baseline
 
-Root: [`results/extended-study-20261125T042706Z/`](../results/extended-study-20261125T042706Z/).
+Root: [`results/previous/extended-study-20261125T042706Z/`](../results/previous/extended-study-20261125T042706Z/).
 The whole directory also contains optimizations. **Only the attempts below form
 the three-mode baseline table.** Five 30-second observations per workload.
 
@@ -89,14 +95,14 @@ Other `*-baseline-*` steps provide the native, direct1450, bridge1450,
 VM-local and inner-MTU 1500 controls. Their workloads/paths differ and should keep
 their own labels. `host-1450-baseline-attempt-2` is the earlier host baseline for
 the queue intervention; do not pool it into the selected final baseline above.
-Read [the rerun analysis](../results/extended-study-20261125T042706Z/analysis/report.md)
+Read [the rerun analysis](../results/previous/extended-study-20261125T042706Z/analysis/report.md)
 for the selected baseline and separate optimization groups.
 
 ## B — BPF forwarding experiments, default idle policy
 
 ### B1 — Our custom hypervisor TC bridge shortcut: correctness evidence
 
-Use [`results/bpf-integration-smoke-20261125T171045.529636Z/`](../results/bpf-integration-smoke-20261125T171045.529636Z/),
+Use [`results/previous/bpf-integration-smoke-20261125T171045.529636Z/`](../results/previous/bpf-integration-smoke-20261125T171045.529636Z/),
 mode directories `host-vxlan-bpf-pass-1450/` and `host-vxlan-bpf-1450/`.
 They compare the same exact-flow BPF lookup/counters with bridge pass-through
 versus a TAP↔VXLAN redirect. Linux VXLAN remains. These are **single 5-second
@@ -104,14 +110,14 @@ functional smokes**, suitable for program/flow-counter and cleanup validation,
 not a paper claim of a repeatable speedup. Mean 1024→1012 µs was a small change
 with slightly higher P99; the study did not establish a convincing latency gain.
 
-[`results/integrated-host-bpf-trace-20261125T175202.363427Z/`](../results/integrated-host-bpf-trace-20261125T175202.363427Z/)
+[`results/previous/integrated-host-bpf-trace-20261125T175202.363427Z/`](../results/previous/integrated-host-bpf-trace-20261125T175202.363427Z/)
 is separate instrumented proof that this shortcut removed the observed
 bridge-forwarding stage while Linux VXLAN remained active. Exclude its RR timing
 from untraced performance tables.
 
 ### B2 — Supported BPF guest forwarding: primary optimization results
 
-Root: [`results/host-latency-20261125T183320.140179Z/`](../results/host-latency-20261125T183320.140179Z/).
+Root: [`results/previous/host-latency-20261125T183320.140179Z/`](../results/previous/host-latency-20261125T183320.140179Z/).
 Select passed **measurement** steps with `cpu_latency_us: -1`, matching
 `MODE-rr-pair-{1..5}-default-attempt-1/measurement/`. These are five 30-second
 observations per mode at the **default idle policy**.
@@ -151,11 +157,11 @@ measured approximately 514 µs under the same idle constraint.
 
 Supporting, separate blocks:
 
-- [`results/host-latency-20261125T181639.324738Z/`](../results/host-latency-20261125T181639.324738Z/):
+- [`results/previous/host-latency-20261125T181639.324738Z/`](../results/previous/host-latency-20261125T181639.324738Z/):
   three 20-second default/10µs pairs on the original host profile. Use for
   reproduction of the idle effect without the new forwarding prerequisites;
   do not pool with B2/C's five 30-second observations.
-- [`results/latency-isolation-20261125T144819Z/`](../results/latency-isolation-20261125T144819Z/):
+- [`results/previous/latency-isolation-20261125T144819Z/`](../results/previous/latency-isolation-20261125T144819Z/):
   `idle-pair-*` steps form a three-round path×idle interaction study. Earlier
   custom tunnel/bypass `*-pair-*` steps estimate the complete tunnel path cost.
   Neither is the three-mode baseline in A. Instrumented `*-trace-*` cases are
@@ -167,10 +173,10 @@ power use even when software CPU-time counters do not increase.
 ## D — Throughput validation: BPF profiles, default idle policy only
 
 The supervised workflow is
-[`results/host-followup-workflow-20261125T194314.961685Z/`](../results/host-followup-workflow-20261125T194314.961685Z/).
+[`results/previous/host-followup-workflow-20261125T194314.961685Z/`](../results/previous/host-followup-workflow-20261125T194314.961685Z/).
 The completed throughput collection is its **`throughput/`** subdirectory.
 All 34 steps passed, including restoration, and the parent workflow passed all
-three stages. The final [cohort figures and selections](../results/host-followup-workflow-20261125T194314.961685Z/paper-analysis-complete/report.md)
+three stages. The final [cohort figures and selections](../results/previous/host-followup-workflow-20261125T194314.961685Z/paper-analysis-complete/report.md)
 and [separate impact report](experiment-impact-report.md) contain the accepted results.
 
 The accepted selection is five 30-second single-stream and four-stream
@@ -213,7 +219,7 @@ forwarding**, **C idle-policy control**, **D forwarding-only throughput**, or
 
 ## Complete collation and regeneration
 
-The [full collation](../results/impact-collation-20261125T230019.309151Z/all-metrics.md)
+The [full collation](../results/previous/impact-collation-20261125T230019.309151Z/all-metrics.md)
 covers 43 primary conditions and five separate correctness cases, including
 queue reversals and paired path controls beyond the A/B/C/D paper figures.
 The [impact report](experiment-impact-report.md) evaluates each change and lists
@@ -222,11 +228,11 @@ missing measurements. No additional experiments were started to fill them.
 To regenerate the separated paper figures into a **new** directory:
 
 ```bash
-python3 experiments/analyze_followup.py \
-  --baseline results/extended-study-20261125T042706Z \
-  --latency results/host-latency-20261125T183320.140179Z \
-  --throughput results/host-followup-workflow-20261125T194314.961685Z/throughput \
-  --output results/host-followup-workflow-20261125T194314.961685Z/paper-analysis-REPRO
+python3 experiments/analysis/analyze_followup.py \
+  --baseline results/previous/extended-study-20261125T042706Z \
+  --latency results/previous/host-latency-20261125T183320.140179Z \
+  --throughput results/previous/host-followup-workflow-20261125T194314.961685Z/throughput \
+  --output results/previous/host-followup-workflow-20261125T194314.961685Z/paper-analysis-REPRO
 ```
 
 Use the [Matplotlib environment](experiments/aggregation.md). The exporter

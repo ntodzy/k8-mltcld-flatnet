@@ -14,7 +14,7 @@ NICs, and builds a fresh cluster. VM disks and existing SSH credentials are
 preserved. No manual uninstall or SSH-key installation is needed.
 
 ```bash
-./experiments/setup.py vm-local --reset
+./experiments/controls/setup.py vm-local --reset
 ```
 
 Setup restores direct macvtap bridge-mode attachment from the base deployment
@@ -24,7 +24,7 @@ config, stops previous custom tunnels, and restores host and guest NIC MTU
 ## Run
 
 ```bash
-./experiments/run.py vm-local --client worker-2 --server worker-3 \
+./experiments/controls/run.py vm-local --client worker-2 --server worker-3 \
   --duration 30 --samples 5 --streams 4
 ```
 

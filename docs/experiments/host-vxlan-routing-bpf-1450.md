@@ -11,8 +11,8 @@ From the repository root, reuse the installed SSH keys:
 ```bash
 # Removes Kubernetes state, reboots guests, configures TAP/bridge + host VXLAN,
 # and enables the explicit guest BPF forwarding prerequisites/profile.
-python3 experiments/setup.py host-vxlan-routing-bpf-1450 --reset
-python3 experiments/run.py host-vxlan-routing-bpf-1450 \
+python3 experiments/controls/setup.py host-vxlan-routing-bpf-1450 --reset
+python3 experiments/controls/run.py host-vxlan-routing-bpf-1450 \
   --client worker-1 --server worker-2 --pod-only --diagnostics \
   --samples 5 --duration 30 --streams 4
 ```
@@ -28,7 +28,7 @@ idle policy, guest queues or vhost affinity.
 For a separate instrumented execution check:
 
 ```bash
-python3 experiments/forwarding_trace.py host-vxlan-routing-bpf-1450
+python3 experiments/tracing/forwarding_trace.py host-vxlan-routing-bpf-1450
 ```
 
 Tracing is excluded from primary performance estimates. It checks whether
@@ -38,7 +38,7 @@ Its inclusive durations overlap and cannot be added to reconstruct an RTT.
 Restore the original setup with:
 
 ```bash
-python3 experiments/setup.py host-vxlan-1450 --reset
+python3 experiments/controls/setup.py host-vxlan-1450 --reset
 ```
 
 The normal `--reuse-base` label shortcut cannot restore this changed forwarding

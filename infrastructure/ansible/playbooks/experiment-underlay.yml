@@ -4,6 +4,14 @@
   become: true
   gather_facts: false
   tasks:
+    - name: Install the dependency-aware host tunnel helper
+      ansible.builtin.copy:
+        src: ../files/host-vxlan-device.py
+        dest: /usr/local/sbin/cs740-host-vxlan-device
+        owner: root
+        group: root
+        mode: '0755'
+
     - name: Inspect a previous direct bridge control service
       ansible.builtin.stat:
         path: /etc/systemd/system/cs740-direct-bridge.service
@@ -40,12 +48,10 @@
         enabled: false
       when: experiment_underlay_service.stat.exists
 
-    - name: Remove the previous experiment tunnel before rebuilding it
-      ansible.builtin.shell: |
-        if ip link show dev cs740hvx >/dev/null 2>&1; then
-          ip link delete cs740hvx
-        fi
-      changed_when: true
+    - name: Remove an unused tunnel while preserving active macvtap parents
+      ansible.builtin.command: /usr/local/sbin/cs740-host-vxlan-device cleanup
+      register: experiment_tunnel_cleanup
+      changed_when: (experiment_tunnel_cleanup.stdout | from_json).removed
 
     - name: Write persistent physical experiment interface settings
       ansible.builtin.copy:

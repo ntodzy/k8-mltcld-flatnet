@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import status
+from experiments.controls import status as status
 
 
 class StatusTests(unittest.TestCase):
@@ -48,12 +48,12 @@ class StatusTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             for name, file in [('first', 'comparison.json'), ('second', 'collection.json')]:
-                directory = root / 'results' / name
+                directory = root / 'results/final/primary' / name
                 directory.mkdir(parents=True)
                 (directory / file).write_text('{}')
             import os
-            older = root / 'results/first/comparison.json'
-            newer = root / 'results/second/collection.json'
+            older = root / 'results/final/primary/first/comparison.json'
+            newer = root / 'results/final/primary/second/collection.json'
             os.utime(older, (10, 10))
             os.utime(newer, (20, 20))
             with patch.object(status, 'ROOT', root):

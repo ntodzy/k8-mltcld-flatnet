@@ -31,7 +31,7 @@ improvement to the complete host-overlay path in this block, with no changes
 to bridge lookup or encapsulation code. It does not yet establish an advantage
 over Cilium under the same policy.
 
-![Matched host idle-policy observations](../results/host-latency-20261125T181639.324738Z/analysis/rr-mean_us.svg)
+![Matched host idle-policy observations](../results/previous/host-latency-20261125T181639.324738Z/analysis/rr-mean_us.svg)
 
 The physical idle-state counters recorded zero entries to states advertising
 exit latency above 10 µs under the constraint. Across the default invocation
@@ -48,7 +48,7 @@ host CPU µs/transaction. This whole-host proxy includes background activity and
 amortization; it is not an isolated encapsulation CPU cost or energy metric.
 The original reports, paired observations, CPU policy/restoration evidence and
 plots are retained under
-[`results/host-latency-20261125T181639.324738Z/`](../results/host-latency-20261125T181639.324738Z/).
+[`results/previous/host-latency-20261125T181639.324738Z/`](../results/previous/host-latency-20261125T181639.324738Z/).
 
 ## B2 — BPF guest forwarding, with C idle controls kept separate
 
@@ -65,7 +65,7 @@ Its separate trace observed 19,678/19,676 guest `ip_forward` calls and 9,892/9,8
 physical-host `vxlan_xmit` calls during the approximately 15-second active trace
 window. It therefore confirmed the intended legacy guest/physical tunnel path.
 Trace timings are not included in those uninstrumented means. Evidence:
-[`results/host-latency-20261125T183320.140179Z/`](../results/host-latency-20261125T183320.140179Z/),
+[`results/previous/host-latency-20261125T183320.140179Z/`](../results/previous/host-latency-20261125T183320.140179Z/),
 particularly host-vxlan-routing-legacy-1450-instrumented-trace-attempt-1.
 
 The corresponding BPF guest-forwarding block has also completed all five
@@ -157,7 +157,7 @@ baseline. The nearly equal point means do not establish statistical equivalence
 or a universal placement advantage. At default policy the physical mean remained
 about 6.7% above the fresh Cilium mean, with substantial variation.
 
-The [completed latency tables and figures](../results/host-latency-20261125T183320.140179Z/analysis/report.md)
+The [completed latency tables and figures](../results/previous/host-latency-20261125T183320.140179Z/analysis/report.md)
 retain all individual observations and paired idle effects. The original
 mode-only data, BPF-only defaults and idle-controlled cases are selected separately
 in [the results guide](results-guide.md).

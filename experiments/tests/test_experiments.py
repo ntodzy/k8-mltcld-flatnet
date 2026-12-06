@@ -12,9 +12,9 @@ from unittest.mock import patch, MagicMock
 
 EXPERIMENTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(EXPERIMENTS))
-import run as runner
-import setup
-from common import ROOT, ssh_command
+from experiments.controls import run as runner
+from experiments.controls import setup as setup
+from experiments.shared.common import ROOT, ssh_command
 
 HOSTS = json.loads((ROOT / 'infrastructure/kubernetes/inventory.example.json').read_text())['all']['children']['virtual_machines']['hosts']
 BASE = json.loads((ROOT / 'infrastructure/config.example.json').read_text())

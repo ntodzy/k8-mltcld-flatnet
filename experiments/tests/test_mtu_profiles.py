@@ -9,9 +9,9 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common import ROOT, MODES, mtu_profile
-import setup
-import run as runner
+from experiments.shared.common import ROOT, MODES, mtu_profile
+from experiments.controls import setup as setup
+from experiments.controls import run as runner
 
 BASE = json.loads((ROOT / 'infrastructure/config.example.json').read_text())
 

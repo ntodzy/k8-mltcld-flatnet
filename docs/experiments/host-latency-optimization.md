@@ -8,7 +8,7 @@ CPU idle exits. Linux VXLAN remains the encapsulator in every custom profile.
 Run a repeated, latency-only comparison:
 
 ```bash
-python3 experiments/host_latency_study.py \
+python3 experiments/studies/host_latency_study.py \
   --modes host-vxlan-1450 host-vxlan-routing-legacy-1450 \
           host-vxlan-routing-bpf-1450 vm-vxlan-bpf-1450 vxlan \
   --samples 5 --duration 30 --trace --background
@@ -21,7 +21,7 @@ lock prevents competing orchestrators; do not launch manual resets or benchmarks
 while it is active. To measure RR, single-stream and four-stream workloads:
 
 ```bash
-python3 experiments/host_latency_study.py \
+python3 experiments/studies/host_latency_study.py \
   --modes host-vxlan-routing-bpf-1450 vxlan \
   --samples 5 --duration 30 --workloads rr single multi --background
 ```
@@ -30,7 +30,7 @@ To validate throughput after the paired latency study without applying the idle
 constraint, use `--workloads single multi --policies default`. For example:
 
 ```bash
-python3 experiments/host_latency_study.py \
+python3 experiments/studies/host_latency_study.py \
   --modes host-vxlan-routing-bpf-1450 vm-vxlan-bpf-1450 vxlan \
   --samples 5 --duration 30 --workloads single multi --policies default --background
 ```
@@ -58,9 +58,9 @@ For an individual benchmark with temporary idle tuning, first prepare the
 desired experiment, then use the command-scoped wrapper:
 
 ```bash
-python3 experiments/setup.py host-vxlan-routing-bpf-1450 --reset
-python3 experiments/with_cpu_latency.py --limit-us 10 -- \
-  python3 experiments/run.py host-vxlan-routing-bpf-1450 \
+python3 experiments/controls/setup.py host-vxlan-routing-bpf-1450 --reset
+python3 experiments/controls/with_cpu_latency.py --limit-us 10 -- \
+  python3 experiments/controls/run.py host-vxlan-routing-bpf-1450 \
     --client worker-1 --server worker-2 --pod-only --diagnostics \
     --samples 5 --duration 30
 ```
@@ -95,8 +95,8 @@ are retained; CPU requests are closed before failure is reported. The cluster
 remains in its last prepared mode if a step fails; resume repairs that attempt:
 
 ```bash
-python3 experiments/status.py --directory RESULTS_DIRECTORY --watch
-python3 experiments/host_latency_study.py --resume RESULTS_DIRECTORY --background
+python3 experiments/controls/status.py --directory RESULTS_DIRECTORY --watch
+python3 experiments/studies/host_latency_study.py --resume RESULTS_DIRECTORY --background
 ```
 
 The watcher checks every 300 seconds. Orchestration polling does not change
@@ -105,7 +105,7 @@ points and standard-deviation plots using the existing
 [Matplotlib environment](aggregation.md):
 
 ```bash
-python3 experiments/analyze_host_latency.py RESULTS_DIRECTORY \
+python3 experiments/analysis/analyze_host_latency.py RESULTS_DIRECTORY \
   --output RESULTS_DIRECTORY/analysis
 ```
 

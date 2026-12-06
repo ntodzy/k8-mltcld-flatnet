@@ -26,15 +26,15 @@ latency comparisons and the completed throughput follow-up. Earlier superseded
 debugging runs and instrumented profiles/traces are not additional performance
 repetitions.
 
-- [Combined throughput/latency chart — all 43 primary conditions](../results/impact-collation-20261125T230019.309151Z/all-tests-overview.svg)
-- [All throughput metrics](../results/impact-collation-20261125T230019.309151Z/all-throughput.svg)
-- [All latency metrics, including min/mean/P50/P90/P99/max and transaction rate](../results/impact-collation-20261125T230019.309151Z/all-latency.svg)
-- [Complete numerical table, sample counts and exact source attempts](../results/impact-collation-20261125T230019.309151Z/all-metrics.md)
-- [CSV of all metrics](../results/impact-collation-20261125T230019.309151Z/all-metrics.csv)
-- [Individual observations](../results/impact-collation-20261125T230019.309151Z/raw-observations.csv)
-- [Separated A/B/C/D figures and accepted source selection](../results/host-followup-workflow-20261125T194314.961685Z/paper-analysis-complete/report.md)
+- [Combined throughput/latency chart — all 43 primary conditions](../results/previous/impact-collation-20261125T230019.309151Z/all-tests-overview.svg)
+- [All throughput metrics](../results/previous/impact-collation-20261125T230019.309151Z/all-throughput.svg)
+- [All latency metrics, including min/mean/P50/P90/P99/max and transaction rate](../results/previous/impact-collation-20261125T230019.309151Z/all-latency.svg)
+- [Complete numerical table, sample counts and exact source attempts](../results/previous/impact-collation-20261125T230019.309151Z/all-metrics.md)
+- [CSV of all metrics](../results/previous/impact-collation-20261125T230019.309151Z/all-metrics.csv)
+- [Individual observations](../results/previous/impact-collation-20261125T230019.309151Z/raw-observations.csv)
+- [Separated A/B/C/D figures and accepted source selection](../results/previous/host-followup-workflow-20261125T194314.961685Z/paper-analysis-complete/report.md)
 
-![Collated primary conditions](../results/impact-collation-20261125T230019.309151Z/all-tests-overview.svg)
+![Collated primary conditions](../results/previous/impact-collation-20261125T230019.309151Z/all-tests-overview.svg)
 
 Missing cells say **not measured**, rather than zero. Most primary comparisons
 use five 30-second invocations; reversals, screening and interaction blocks have
@@ -80,9 +80,9 @@ defined in [the results guide](results-guide.md).
 columns are **µs, lower is better**. “Single” and “Four” are one-stream and
 four-stream TCP throughput in **Gb/s, higher is better**. Values are means;
 standard deviations, sample counts and exact sources remain in the linked
-[complete numerical table](../results/impact-collation-20261125T230019.309151Z/all-metrics.md).
+[complete numerical table](../results/previous/impact-collation-20261125T230019.309151Z/all-metrics.md).
 The table is intentionally wide and can be scrolled horizontally.
-[Download the same super table as CSV](../results/impact-collation-20261125T230019.309151Z/super-table.csv).
+[Download the same super table as CSV](../results/previous/impact-collation-20261125T230019.309151Z/super-table.csv).
 
 | Experiment | Mean RR: base | Mean RR: BPF | Mean RR: idle only | Mean RR: BPF + idle | Mean RR: TC shortcut | P99: base | P99: BPF | P99: idle only | P99: BPF + idle | P99: TC shortcut | Single: base | Single: BPF | Single: 2Q | Four: base | Four: BPF | Four: 2Q | Four: 2Q + pin |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -317,13 +317,13 @@ exclusions. The main roots are:
 
 | Group | Raw result root |
 |---|---|
-| A1 original mode-only comparison | `results/collection-20261125T020122.055126Z/` |
-| A2 baseline rerun and E queue/affinity controls | `results/extended-study-20261125T042706Z/` |
-| F paired paths and C2 older idle interaction | `results/latency-isolation-20261125T144819Z/` |
-| C original-profile screening | `results/host-latency-20261125T181639.324738Z/` |
-| B2 default forwarding and C full idle controls | `results/host-latency-20261125T183320.140179Z/` |
-| D completed default-idle throughput | `results/host-followup-workflow-20261125T194314.961685Z/throughput/` |
-| B1 custom TC correctness only | `results/bpf-integration-smoke-20261125T171045.529636Z/` |
+| A1 original mode-only comparison | `results/previous/collection-20261125T020122.055126Z/` |
+| A2 baseline rerun and E queue/affinity controls | `results/previous/extended-study-20261125T042706Z/` |
+| F paired paths and C2 older idle interaction | `results/previous/latency-isolation-20261125T144819Z/` |
+| C original-profile screening | `results/previous/host-latency-20261125T181639.324738Z/` |
+| B2 default forwarding and C full idle controls | `results/previous/host-latency-20261125T183320.140179Z/` |
+| D completed default-idle throughput | `results/previous/host-followup-workflow-20261125T194314.961685Z/throughput/` |
+| B1 custom TC correctness only | `results/previous/bpf-integration-smoke-20261125T171045.529636Z/` |
 
 The collation's `cases.json` and numerical table preserve every selected source
 attempt, including separate RR/throughput blocks for the current configurations.

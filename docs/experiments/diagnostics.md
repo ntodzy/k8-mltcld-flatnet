@@ -4,7 +4,7 @@ To compare native routing and Cilium VXLAN at Pod MTU 1450, including host-netwo
 controls and telemetry on both endpoint VMs and both hypervisors:
 
 ```bash
-./experiments/collect.py --modes direct-1450 vxlan --diagnostics --background
+./experiments/studies/collect.py --modes direct-1450 vxlan --diagnostics --background
 ```
 
 This resets/rebuilds the cluster between modes using the existing deployment
@@ -12,7 +12,7 @@ configuration and SSH keys. It collects five 30-second samples per test, with
 four streams for multistream tests. Watch completion using:
 
 ```bash
-./experiments/status.py --watch
+./experiments/controls/status.py --watch
 ```
 
 Each sample, network path (Pod or host), and test type (request/response,
@@ -25,9 +25,9 @@ There is no concurrent benchmark traffic between phases.
 To diagnose only throughput on an already prepared cluster:
 
 ```bash
-./experiments/run.py vxlan --client worker-1 --server worker-2 \
+./experiments/controls/run.py vxlan --client worker-1 --server worker-2 \
   --diagnostics --test-type single --samples 5
-./experiments/run.py vxlan --client worker-1 --server worker-2 \
+./experiments/controls/run.py vxlan --client worker-1 --server worker-2 \
   --diagnostics --test-type multi --samples 5
 ```
 
@@ -98,7 +98,7 @@ The default runner remains unchanged unless `--diagnostics` is specified.
 Run a separate short diagnostic experiment to identify expensive kernel functions:
 
 ```bash
-./experiments/run.py vxlan --client worker-1 --server worker-2 \
+./experiments/controls/run.py vxlan --client worker-1 --server worker-2 \
   --diagnostics --profile --test-type multi --network pod --samples 1 --duration 30
 ```
 

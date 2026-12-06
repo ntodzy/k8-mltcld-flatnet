@@ -303,7 +303,7 @@ if [[ "${action}" == "apply" ]]; then
   guest_ssh_config="${generated_dir}/ssh_config"
   guest_known_hosts="${generated_dir}/known_hosts"
   mkdir -p "${generated_dir}"
-  : >"${guest_known_hosts}"
+  touch "${guest_known_hosts}"
 
   jq -rs --arg key "${private_key}" --arg known_hosts "${guest_known_hosts}" '
     ([.[] | {

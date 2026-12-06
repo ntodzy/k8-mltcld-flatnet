@@ -104,7 +104,7 @@ the VXLAN headers; in the hypervisor variant, the guest NIC and host bridge can
 use 1450.
 
 ```bash
-./experiments/collect.py --modes vxlan vm-vxlan-1450 host-vxlan-1450 \
+./experiments/studies/collect.py --modes vxlan vm-vxlan-1450 host-vxlan-1450 \
   --pod-only --background
 ```
 

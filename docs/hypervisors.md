@@ -1,13 +1,13 @@
 # Hypervisor setup and NIC tuning
 
 To **enter CloudLab hostnames and experiment interfaces**, run
-`./experiments/configure.py`; see [configuration instructions](configuration.md).
+`./experiments/controls/configure.py`; see [configuration instructions](configuration.md).
 The commands below provision/tune hosts using that saved configuration.
 
 Run from the repository root using the existing deployment config and SSH keys:
 
 ```bash
-./experiments/hypervisors.py
+./experiments/controls/hypervisors.py
 ```
 
 The script prepares QEMU/KVM/libvirt on each configured physical host, enables
@@ -38,14 +38,14 @@ preserve the original baseline. To restore the saved NIC settings and disable
 tuning at boot:
 
 ```bash
-./experiments/hypervisors.py --profile baseline
+./experiments/controls/hypervisors.py --profile baseline
 ```
 
 Combined physical NIC queue counts are preserved by default. To explicitly
 request a count supported by your NIC:
 
 ```bash
-./experiments/hypervisors.py --queues 2
+./experiments/controls/hypervisors.py --queues 2
 ```
 
 The script checks the hardware's combined-queue limit before changing it and
@@ -57,10 +57,10 @@ queues between experiment runs because changing channels can interrupt traffic.
 
 ```bash
 # Inspect current host settings without installing packages or tuning hosts.
-./experiments/hypervisors.py --audit
+./experiments/controls/hypervisors.py --audit
 
 # Print host targets and planned invocation without contacting hosts.
-./experiments/hypervisors.py --dry-run
+./experiments/controls/hypervisors.py --dry-run
 ```
 
 Audits save per-host JSON under

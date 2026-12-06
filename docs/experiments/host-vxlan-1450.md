@@ -18,7 +18,7 @@ the guests, configures the selected attachments/MTUs, and rebuilds the cluster.
 Existing VM disks and SSH keys are preserved.
 
 ```bash
-./experiments/setup.py host-vxlan-1450 --reset
+./experiments/controls/setup.py host-vxlan-1450 --reset
 ```
 
 ## Measure
@@ -27,7 +27,7 @@ Use workers on different physical hypervisors. For matching Pod traffic across
 the implementations, exclude host-network controls:
 
 ```bash
-./experiments/run.py host-vxlan-1450 --client worker-1 --server worker-2 \
+./experiments/controls/run.py host-vxlan-1450 --client worker-1 --server worker-2 \
   --duration 30 --samples 5 --streams 4 --pod-only
 ```
 

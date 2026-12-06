@@ -11,8 +11,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import collect
-from common import ROOT
+from experiments.studies import collect as collect
+from experiments.shared.common import ROOT
 
 BASE = json.loads((ROOT / 'infrastructure/config.example.json').read_text())
 
@@ -40,7 +40,7 @@ class CollectionTests(unittest.TestCase):
 
     def fake_runner(self, command, log):
         log.write_text('test command output\n')
-        if '/experiments/run.py' not in command[1]:
+        if '/experiments/controls/run.py' not in command[1]:
             return
         directory = Path(command[command.index('--output') + 1])
         directory.mkdir()
@@ -70,7 +70,7 @@ class CollectionTests(unittest.TestCase):
                     patch.object(collect, 'run_logged', side_effect=self.fake_runner) as execute:
                 collect.execute_collection(output, manifest)
             self.assertEqual(manifest['status'], 'passed')
-            setups = [call.args[0] for call in execute.call_args_list if '/experiments/setup.py' in call.args[0][1]]
+            setups = [call.args[0] for call in execute.call_args_list if '/experiments/controls/setup.py' in call.args[0][1]]
             self.assertEqual(len(setups), 2)
             self.assertTrue(all('--reset' in command for command in setups))
             with (output / 'metrics.csv').open() as source:
@@ -89,7 +89,7 @@ class CollectionTests(unittest.TestCase):
             with patch.object(collect, 'GENERATED', generated), \
                     patch.object(collect, 'run_logged', side_effect=self.fake_runner) as execute:
                 collect.execute_collection(output, manifest)
-            commands = [call.args[0] for call in execute.call_args_list if '/experiments/run.py' in call.args[0][1]]
+            commands = [call.args[0] for call in execute.call_args_list if '/experiments/controls/run.py' in call.args[0][1]]
             self.assertEqual(len(commands), 2)
             self.assertTrue(all('--diagnostics' in command for command in commands))
             self.assertTrue(all(command[command.index('--test-type')+1]=='rr' for command in commands))
@@ -100,7 +100,7 @@ class CollectionTests(unittest.TestCase):
             generated, output = self.prepare(Path(temp))
             manifest = self.manifest()
             def fail_second(command, log):
-                if '/experiments/setup.py' in command[1] and command[2] == 'direct-1450':
+                if '/experiments/controls/setup.py' in command[1] and command[2] == 'direct-1450':
                     raise RuntimeError('underlay failed')
                 self.fake_runner(command, log)
             with patch.object(collect, 'GENERATED', generated), patch.object(collect, 'run_logged', side_effect=fail_second):
@@ -124,7 +124,7 @@ class CollectionTests(unittest.TestCase):
             manifest = self.manifest()
             def no_reports(command, log):
                 self.fake_runner(command, log)
-                if '/experiments/run.py' in command[1]:
+                if '/experiments/controls/run.py' in command[1]:
                     directory = Path(command[command.index('--output') + 1])
                     (directory / 'metadata.json').write_text('{"status":"failed","report_count":0}')
             with patch.object(collect, 'GENERATED', generated), patch.object(collect, 'run_logged', side_effect=no_reports):
@@ -138,7 +138,7 @@ class CollectionTests(unittest.TestCase):
             generated, output = self.prepare(Path(temp))
             manifest = self.manifest()
             def fail_second(command, log):
-                if '/experiments/setup.py' in command[1] and command[2] == 'direct-1450':
+                if '/experiments/controls/setup.py' in command[1] and command[2] == 'direct-1450':
                     raise RuntimeError('setup failed')
                 self.fake_runner(command, log)
             with patch.object(collect, 'GENERATED', generated), patch.object(collect, 'run_logged', side_effect=fail_second):
@@ -153,7 +153,7 @@ class CollectionTests(unittest.TestCase):
             with patch.object(collect, 'GENERATED', generated), \
                     patch.object(collect, 'run_logged', side_effect=self.fake_runner) as execute:
                 collect.execute_collection(output, manifest, reuse_setup=True)
-            setups = [call.args[0] for call in execute.call_args_list if '/experiments/setup.py' in call.args[0][1]]
+            setups = [call.args[0] for call in execute.call_args_list if '/experiments/controls/setup.py' in call.args[0][1]]
             self.assertEqual([cmd[2] for cmd in setups], ['native'])
             self.assertEqual(successful.read_bytes(), before)
             self.assertEqual(manifest['status'], 'passed')
@@ -278,7 +278,7 @@ class CollectionTests(unittest.TestCase):
             with patch.object(collect, 'GENERATED', generated), \
                     patch.object(collect, 'run_logged', side_effect=self.fake_runner) as execute:
                 collect.execute_collection(output, manifest)
-            measurements = [call.args[0] for call in execute.call_args_list if '/experiments/run.py' in call.args[0][1]]
+            measurements = [call.args[0] for call in execute.call_args_list if '/experiments/controls/run.py' in call.args[0][1]]
             self.assertEqual(len(measurements), 3)
             self.assertTrue(all('--pod-only' in command for command in measurements))
             self.assertEqual(manifest['status'], 'passed')

@@ -3,7 +3,7 @@
 From the repository root:
 
 ```bash
-./experiments/configure.py
+./experiments/controls/configure.py
 ```
 
 The wizard asks for the existing CloudLab SSH username and, for each configured
@@ -26,7 +26,7 @@ be selected with `--config PATH` (ignore custom files in Git separately).
 For a new reservation, update the endpoints directly:
 
 ```bash
-./experiments/configure.py \
+./experiments/controls/configure.py \
   --host node1=ms1234.utah.cloudlab.us \
   --host node2=ms1235.utah.cloudlab.us \
   --interface node1=eno1d1 \
@@ -42,7 +42,7 @@ The existing key paths are reused.
 To change VM experiment IPs, use the wizard's `--edit-guests` option, or:
 
 ```bash
-./experiments/configure.py --guest-address worker-2=10.74.0.21/24
+./experiments/controls/configure.py --guest-address worker-2=10.74.0.21/24
 ```
 
 Guest IPs must include a prefix and remain unique. Management network settings,
@@ -67,5 +67,5 @@ not update those generated files or change the running infrastructure. After
 deployment, use the appropriate [experiment guide](../README.md) to reset,
 configure, and run the cluster experiment.
 
-The separate `experiments/hypervisors.py` script is for optional QEMU/KVM
+The separate `experiments/controls/hypervisors.py` script is for optional QEMU/KVM
 preparation and host NIC tuning; it is not needed to enter hostnames.

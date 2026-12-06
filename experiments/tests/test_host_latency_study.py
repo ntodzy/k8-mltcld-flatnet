@@ -3,9 +3,9 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from host_latency_study import plan
-from analyze_host_latency import paired, summarize, study_identity
-from common import ROOT
+from experiments.studies.host_latency_study import plan
+from experiments.analysis.analyze_host_latency import paired, summarize, study_identity
+from experiments.shared.common import ROOT
 
 
 class HostLatencyStudyTests(unittest.TestCase):

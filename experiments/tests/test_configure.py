@@ -9,8 +9,8 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import configure
-from common import ROOT
+from experiments.controls import configure as configure
+from experiments.shared.common import ROOT
 
 
 def base():

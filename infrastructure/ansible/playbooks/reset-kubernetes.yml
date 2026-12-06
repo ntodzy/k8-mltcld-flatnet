@@ -3,6 +3,13 @@
   hosts: virtual_machines
   become: true
   gather_facts: false
+  pre_tasks:
+    # DHCP discovery during provisioning can precede guest SSH readiness.
+    - name: Wait for guest SSH before resetting cluster state
+      ansible.builtin.wait_for_connection:
+        connect_timeout: 10
+        sleep: 5
+        timeout: 300
   tasks:
     - name: Inspect any custom VM tunnel service
       ansible.builtin.stat:

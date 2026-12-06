@@ -10,7 +10,7 @@ placing VXLAN on the hypervisor alone did not deliver the overall improvement.
 
 ## Primary evidence and method
 
-Use only [`results/vxlan-head-to-head-20261127T204024.237020Z/`](../results/vxlan-head-to-head-20261127T204024.237020Z/)
+Use only [`results/previous/vxlan-head-to-head-20261127T204024.237020Z/`](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/)
 for the numbers in this report. All **18 rebuild cases and 270 ordinary workload
 invocations passed on their first attempts**, with measurement source fixed at
 `ec87ccf`. Collection ran November 27, 14:40 through November 28, 01:38 CST,
@@ -68,15 +68,15 @@ P99s, not a percentile pooled over every transaction.
 | Cilium/bridge | 801.9 ± 30.1 | 452.2 ± 15.5 | 1455.7 ± 44.0 | 919.9 ± 46.6 | 3.070 ± 0.027 | 2.796 ± 0.097 | 3.823 ± 0.036 | 3.453 ± 0.081 |
 | Host VXLAN | 982.2 ± 10.8 | 263.3 ± 14.2 | 1657.3 ± 16.3 | 582.8 ± 27.4 | 3.585 ± 0.075 | 3.763 ± 0.074 | 4.020 ± 0.072 | 5.583 ± 0.045 |
 
-[Download the master CSV](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/master-table.csv).
-[Full generated report and block-level contrasts](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/report.md).
+[Download the master CSV](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/master-table.csv).
+[Full generated report and block-level contrasts](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/report.md).
 
-![Primary latency and throughput comparison](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/head-to-head.svg)
+![Primary latency and throughput comparison](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/head-to-head.svg)
 
 ## Did each optimization package help?
 
 Percentages below are ratios of the overall means above. The raw per-block
-changes remain in [contrasts.csv](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/contrasts.csv).
+changes remain in [contrasts.csv](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/contrasts.csv).
 “Repeatable” describes direction across three rebuilds and effect size relative
 to observed variation. No hypothesis tests or confidence intervals were added.
 
@@ -185,7 +185,7 @@ disabled**, limiting scheduler-wait attribution. Some driver/interface ethtool
 queries were unsupported. These are diagnostic limitations; all CLI performance
 metrics, path checks and host/guest active-window CPU records were available.
 Warnings and original command outputs are retained in
-[observations.json](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/observations.json).
+[observations.json](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/observations.json).
 
 The 10 µs QoS request restricts physical-host idle eligibility; it does not set
 packet latency, CPU frequency or busy polling. Power consumption was not
@@ -198,12 +198,12 @@ hardware, kernels, tenants, contention levels, VM migration or failures.
 
 ## Provenance and restoration
 
-- [Collection manifest and exact attempts](../results/vxlan-head-to-head-20261127T204024.237020Z/collection.json)
-- [Coverage/source audit](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/collection-audit.json)
-- [Individual measured observations](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/observations.csv)
-- [Rebuild means and within-boot SD](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/block-means.csv)
-- [Aggregate means and between-rebuild SD](../results/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/summary.csv)
-- [Fresh live restoration proof](../results/vxlan-head-to-head-20261127T204024.237020Z/supervision/final-live-verification.json)
+- [Collection manifest and exact attempts](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/collection.json)
+- [Coverage/source audit](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/collection-audit.json)
+- [Individual measured observations](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/observations.csv)
+- [Rebuild means and within-boot SD](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/block-means.csv)
+- [Aggregate means and between-rebuild SD](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/analysis-primary/summary.csv)
+- [Fresh live restoration proof](../results/previous/vxlan-head-to-head-20261127T204024.237020Z/supervision/final-live-verification.json)
 
 Final restoration passed, followed by a separate live audit at November 28,
 01:43 CST. The cluster is back in `host-vxlan-1450` baseline, with physical MTU

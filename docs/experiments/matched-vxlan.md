@@ -3,7 +3,7 @@
 To compare Cilium's tunnel with custom VM and hypervisor tunnels, run:
 
 ```bash
-./experiments/collect.py --modes vxlan vm-vxlan-1450 host-vxlan-1450 \
+./experiments/studies/collect.py --modes vxlan vm-vxlan-1450 host-vxlan-1450 \
   --pod-only --background
 ```
 
@@ -11,7 +11,7 @@ Wait for any existing comparison/collection to finish first; the shared lock
 rejects overlapping collections. Check progress with:
 
 ```bash
-./experiments/status.py --watch
+./experiments/controls/status.py --watch
 ```
 
 The collector resets/rebuilds the cluster between modes, preserves SSH keys

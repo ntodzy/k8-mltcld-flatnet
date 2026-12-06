@@ -10,8 +10,8 @@ From the repository root, reuse the installed SSH keys:
 
 ```bash
 # Resets Kubernetes, reboots guests, and configures the selected profile.
-python3 experiments/setup.py host-vxlan-routing-legacy-1450 --reset
-python3 experiments/run.py host-vxlan-routing-legacy-1450 \
+python3 experiments/controls/setup.py host-vxlan-routing-legacy-1450 --reset
+python3 experiments/controls/run.py host-vxlan-routing-legacy-1450 \
   --client worker-1 --server worker-2 --pod-only --diagnostics \
   --samples 5 --duration 30 --streams 4
 ```
@@ -24,7 +24,7 @@ device counters include other traffic and are not exact per-flow packet counts.
 To restore the original setup:
 
 ```bash
-python3 experiments/setup.py host-vxlan-1450 --reset
+python3 experiments/controls/setup.py host-vxlan-1450 --reset
 ```
 
 See [matched idle-policy tests](host-latency-optimization.md) for policy controls,

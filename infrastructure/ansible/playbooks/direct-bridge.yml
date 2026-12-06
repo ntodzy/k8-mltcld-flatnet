@@ -32,10 +32,12 @@
             ip link set dev {{ vxlan_underlay_interface | quote }} nomaster
             exit 0
           fi
-          [[ "${1:-}" == up ]] || exit 2
+          [[ "${1:-}" == up || "${1:-}" == prepare ]] || exit 2
           if ! ip link show dev cs740br >/dev/null 2>&1; then
             ip link add cs740br type bridge
           fi
+          ip link set dev cs740br mtu {{ experiment_guest_mtu | int }} up
+          [[ "${1:-}" != prepare ]] || exit 0
           ip link set dev {{ vxlan_underlay_interface | quote }} mtu 1500 up
           ip link set dev {{ vxlan_underlay_interface | quote }} master cs740br
           ip link set dev cs740br mtu {{ experiment_guest_mtu | int }} up
@@ -57,9 +59,15 @@
           [Install]
           WantedBy=multi-user.target
 
+    - name: Prepare the bridge before moving managed VM attachments
+      ansible.builtin.command: /usr/local/sbin/cs740-direct-bridge prepare
+      when: direct_bridge_phase | default('configure') == 'prepare'
+      changed_when: true
+
     - name: Reconcile the direct bridge control
       ansible.builtin.systemd_service:
         name: cs740-direct-bridge
         state: restarted
         enabled: true
         daemon_reload: true
+      when: direct_bridge_phase | default('configure') != 'prepare'

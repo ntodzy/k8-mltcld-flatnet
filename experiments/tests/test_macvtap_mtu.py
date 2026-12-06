@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from common import ROOT
+from experiments.shared.common import ROOT
 
 SPEC = importlib.util.spec_from_file_location('macvtap_mtu', ROOT / 'infrastructure/ansible/files/set-macvtap-mtu.py')
 macvtap = importlib.util.module_from_spec(SPEC)

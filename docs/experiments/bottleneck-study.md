@@ -28,16 +28,16 @@ The initial successful mode must be `host-vxlan-1450`, with the baseline
 single-queue worker NICs. Start or resume the durable sequential plan:
 
 ```bash
-./experiments/study.py --background
-./experiments/status.py --directory results/extended-study-TIMESTAMP --watch --interval 300
-./experiments/study.py --resume results/extended-study-TIMESTAMP --background
+./experiments/studies/study.py --background
+./experiments/controls/status.py --directory results/extended-study-TIMESTAMP --watch --interval 300
+./experiments/studies/study.py --resume results/extended-study-TIMESTAMP --background
 ```
 
 After the initial plan completes, add the final stable host baseline and
 reversible vhost-affinity comparison, then leave the host mode on one queue:
 
 ```bash
-./experiments/study.py --resume results/extended-study-TIMESTAMP \
+./experiments/studies/study.py --resume results/extended-study-TIMESTAMP \
   --append-host-controls --background
 ```
 
@@ -74,7 +74,7 @@ and the scientific sampling interval serve different purposes.
 After completion, generate the analysis, component comparison tables and graphs:
 
 ```bash
-python3 experiments/analyze_study.py results/extended-study-TIMESTAMP \
+python3 experiments/analysis/analyze_study.py results/extended-study-TIMESTAMP \
   --output results/extended-study-TIMESTAMP/analysis
 ```
 
@@ -126,8 +126,8 @@ five 30-second samples. Subsequent setup reconciles the ordinary baseline.
 The queue utility is also available separately when no collection is active:
 
 ```bash
-./experiments/queues.py --queues 2 --vms worker-1 worker-2
-./experiments/queues.py --restore --vms worker-1 worker-2
+./experiments/controls/queues.py --queues 2 --vms worker-1 worker-2
+./experiments/controls/queues.py --restore --vms worker-1 worker-2
 ```
 
 Profiling uses software CPU-clock samples at 49 Hz on both endpoint VMs and
@@ -150,8 +150,8 @@ carrying an IPv4 default route. It installs a reversible direct-bridge service;
 later ordinary setup disables it and detaches only that experiment uplink.
 
 ```bash
-./experiments/setup.py bridge-1450 --reset
-./experiments/run.py bridge-1450 --client worker-1 --server worker-2 --pod-only --diagnostics
+./experiments/controls/setup.py bridge-1450 --reset
+./experiments/controls/run.py bridge-1450 --client worker-1 --server worker-2 --pod-only --diagnostics
 ```
 
 This control still does not yield a pure additive bridge cost: replacing a
@@ -168,12 +168,12 @@ two-queue/affinity configuration can be applied and reversed without editing
 Ansible or Terraform. Use fresh audit filenames on subsequent attempts:
 
 ```bash
-./experiments/queues.py --queues 2 --vms worker-1 worker-2
-./experiments/affinity.py pin --output results/vhost-pin.json
-./experiments/run.py host-vxlan-1450 --client worker-1 --server worker-2 \
+./experiments/controls/queues.py --queues 2 --vms worker-1 worker-2
+./experiments/controls/affinity.py pin --output results/vhost-pin.json
+./experiments/controls/run.py host-vxlan-1450 --client worker-1 --server worker-2 \
   --pod-only --diagnostics --test-type multi --samples 5 --duration 30
-./experiments/affinity.py restore --output results/vhost-restore.json
-./experiments/queues.py --restore --vms worker-1 worker-2
+./experiments/controls/affinity.py restore --output results/vhost-restore.json
+./experiments/controls/queues.py --restore --vms worker-1 worker-2
 ```
 
 Restore affinity before changing queues: queue changes can restart a guest and
