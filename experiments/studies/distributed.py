@@ -46,6 +46,8 @@ def prepare(directory,parent,clusters=None):
 def run_bed(campaign,name):
     manifest=campaign.parent/(name+'-status.json');spec=json.loads(campaign.read_text());bed=spec['testbeds'][name]
     root=Path(bed['workspace']);block=bed['block'];env=dict(os.environ,ANSIBLE_SSH_ARGS='-F /dev/null -o ControlMaster=auto -o ControlPersist=60s -o BatchMode=yes -o StrictHostKeyChecking=accept-new')
+    # Private control sockets prevent identical guest IPs on separate beds sharing SSH sessions.
+    env['ANSIBLE_SSH_CONTROL_PATH_DIR']=str(Path('/tmp')/('cs740-ssh-'+str(os.getpid())))
     status=dict(testbed=name,block=block,status='running',phase='preparing',pid=os.getpid(),stages={})
     def run(label,args):
         status['phase']=label;save_json(manifest,status)

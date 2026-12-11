@@ -141,3 +141,23 @@ The tracer arms from the client sampler for the actual workload (`rr`, `single` 
 Software transmit handoff is measured between net_dev_queue and net_dev_start_xmit for the matching skb/device. It includes intervening processing and is not direct VirtIO virtqueue or hardware NIC queue residence. Scheduler wake-up/off-CPU intervals are separate observations. Device events are not exact-flow filtered; intervals can overlap and cannot be summed. These are bulk-load diagnostics, not a simultaneous RR-under-load experiment. Direct VirtIO/hardware residence timing remains unimplemented.
 
 **Cost:** focused isolation keeps 900 ordinary runs and adds 486 diagnostic invocations: 4 h 03 min of diagnostic benchmark time, or **11 h 33 min total benchmark time**, before 48 setup groups/validation/retries. This is 2 h 42 min more than the earlier RR-only diagnostics. Factorial keeps 2,430 ordinary runs and adds 1,296 diagnostics (10 h 48 min); total benchmark time is 31 h 03 min before 90 setups. Offline plans print both ordinary and diagnostic counts/durations. One explicitly selected datapath halves these default counts.
+
+## Original one-queue idle-policy follow-up
+
+`--design original-idle --profiles original` selects only the missing idle-policy contrast: one VirtIO queue, original vhost affinity and original guest forwarding, with default and 10 µs host idle policy paired within the same setup. It covers both native bridge and host VXLAN bridge by default. Each workload retains separate primary measurements and mandatory RR, single-stream and four-stream diagnostic groups at both idle policies. This is a new collection; it does not append to the completed distributed campaign or pool its samples with that campaign as if they were the same setup.
+
+```bash
+# Offline plan: three blocks, three repetitions and 30 seconds per benchmark.
+python3 experiments/studies/attribution_study.py --design original-idle --profiles original \
+  --blocks 3 --samples 3 --duration 30 --dry-run
+
+# Live: verify the kernel versions and reservation first. Reset/reconfiguration is performed.
+python3 experiments/studies/attribution_study.py --design original-idle --profiles original \
+  --blocks 3 --samples 3 --duration 30 --guest-kernel GUEST_VERSION \
+  --host-kernel HOST_VERSION --output results/final/primary/original-idle-followup --background
+
+python3 experiments/analysis/analyze_attribution.py results/final/primary/original-idle-followup \
+  --output results/final/primary/original-idle-followup/analysis
+```
+
+Across three blocks and both paths, the plan contains six setup groups, 108 ordinary invocations and 108 separate diagnostic invocations (36 trace groups, each with before/trace/after benchmarks). At 30 seconds each this is 108 minutes of benchmark execution before setup, collection and cleanup. It preserves sample-level policy order reversal and per-policy residency/restoration records. `--datapaths` can select a single path. The existing block partition options can distribute setup groups, but orchestration and aggregation across separate machines must be configured explicitly; this flag alone does not distribute work.

@@ -26,6 +26,17 @@ class AttributionTests(unittest.TestCase):
         self.assertEqual(plan,study.plan(3,123,list(study.PROFILES),datapaths=['host-vxlan-bridge']))
         self.assertNotEqual([s['forwarding'] for s in plan[:15]],[s['forwarding'] for s in plan[15:30]])
 
+    def test_original_idle_targeted_design(self):
+        plan=study.plan(3,123,['original'],design='original-idle')
+        self.assertEqual(len(plan),6)
+        self.assertEqual({s['datapath'] for s in plan},set(study.DATAPATHS))
+        self.assertTrue(all((s['queues'],s['affinity'],s['policies'],s['reversal']) ==
+                            (1,'original',[-1,10],False) for s in plan))
+        self.assertEqual(sum(len(list(study.invocation_plan(s,3))) for s in plan),108)
+        self.assertEqual(sum(len(list(study.diagnostic_plan(s))) for s in plan),36)
+        with self.assertRaises(ValueError):
+            study.plan(3,123,['original','bpf'],design='original-idle')
+
     def test_idle_pairs_share_samples_and_reverse_order(self):
         step=study.plan(1,1,['original'],datapaths=['host-vxlan-bridge'])[0]
         items=list(study.invocation_plan(step,2))

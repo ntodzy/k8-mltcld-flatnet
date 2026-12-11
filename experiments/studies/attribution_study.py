@@ -38,7 +38,9 @@ WORKLOADS = ('rr', 'single', 'multi')
 def profile_plan(blocks, seed, profiles, design="factorial"):
     if not profiles or len(set(profiles)) != len(profiles) or any(p not in PROFILES for p in profiles):
         raise ValueError('Choose distinct supported forwarding profiles')
-    if design not in ('focused','factorial'):raise ValueError('Unknown design')
+    if design not in ('focused','factorial','original-idle'):raise ValueError('Unknown design')
+    if design == 'original-idle' and profiles != ['original']:
+        raise ValueError('original-idle requires --profiles original')
     result = []
     middle = [(1, 'pinned'), (2, 'original'), (2, 'pinned')]
     random.Random(seed).shuffle(middle)
@@ -47,6 +49,11 @@ def profile_plan(blocks, seed, profiles, design="factorial"):
         shift = (block-1) % 3
         cells = [(1, 'original'), *middle[shift:], *middle[:shift], (1, 'original')]
         for profile in order:
+            if design=='original-idle':
+                result.append(dict(name=f'b{block:02d}-original-idle-q1-original',
+                    block=block,forwarding='original',mode=PROFILES['original'],queues=1,
+                    affinity='original',policies=[-1,10],reversal=False,status='pending',attempts=[]))
+                continue
             if design=='focused':
                 focused={
                     'original':[(1,'original',[-1],False),(2,'original',[-1],False),
@@ -275,7 +282,7 @@ def main():
     p.add_argument('--duration',type=int,default=30);p.add_argument('--seed',type=int,default=20261204)
     p.add_argument('--profiles',nargs='+',choices=tuple(PROFILES),default=list(PROFILES))
     p.add_argument('--datapaths',nargs='+',choices=tuple(DATAPATHS),default=list(DATAPATHS))
-    p.add_argument('--design',choices=('focused','factorial'),default='focused')
+    p.add_argument('--design',choices=('focused','factorial','original-idle'),default='focused')
     p.add_argument('--traces',action='store_true',default=True,help='Always included: separate RR/Single/Four Stream diagnostics; no opt-in required')
     p.add_argument('--guest-kernel');p.add_argument('--host-kernel')
     p.add_argument('--smoke',action='store_true');p.add_argument('--dry-run',action='store_true')
